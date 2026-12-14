@@ -24,10 +24,7 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
   visit.addEventListener('click', () => {
     if (!current) return;
     onToggleVisit(current, !visited);
-    // 깃발을 꽂을 때 지도 깃발과 같은 효과 (CSS .is-planting, 움직임 줄이기 설정이면 꺼짐)
-    const icon = visit.querySelector('svg');
-    icon.classList.remove('is-planting');
-    if (!visited) requestAnimationFrame(() => icon.classList.add('is-planting'));
+    // 꽂는 효과는 실제로 체크됐을 때 setVisited에서 (로그인이 필요해 막히면 효과 없음)
   });
 
   function renderVisit() {
@@ -62,6 +59,10 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
       container.hidden = false;
     },
     setVisited(on) {
+      // 깃발을 꽂을 때 지도 깃발과 같은 효과 (CSS .is-planting, 움직임 줄이기 설정이면 꺼짐)
+      const icon = visit.querySelector('svg');
+      icon.classList.remove('is-planting');
+      if (on && !visited) requestAnimationFrame(() => icon.classList.add('is-planting'));
       visited = on;
       renderVisit();
     },
