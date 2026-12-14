@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>국내 여행 지도</title>
+    <!-- 제목 글꼴: Song Myung (목판 인쇄체 느낌, OFL). 제목 글자만 받는다 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&amp;text=%EA%B5%AD%EB%82%B4%20%EC%97%AC%ED%96%89%20%EC%A7%80%EB%8F%84&amp;display=swap" />
+  </head>
+  <body>
+    <!-- 깃발 그림: 깃발 버튼, 헤더, 지도 표시가 모두 이 하나를 쓴다. 색은 --flag-* 변수로 -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="flag" viewBox="0 0 24 24">
+        <path d="M6 21V3.5" style="fill: none; stroke: var(--flag-pole, #6b7280); stroke-width: 1.8; stroke-linecap: round" />
+        <path d="M6 4.5h11.5l-2.8 4 2.8 4H6z" style="fill: var(--flag-cloth, none); stroke: var(--flag-edge, #6b7280); stroke-width: 1.8; stroke-linejoin: round" />
+      </symbol>
+      <!-- 지도 위 다녀온 곳 표시: 초록 원에 흰 체크 (깃발은 선택 지역 색과 겹쳐 안 보여서 지도만 따로, 2026-12-14) -->
+      <symbol id="visit-mark" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10.5" style="fill: var(--mark-fill, #15803d); stroke: #fff; stroke-width: 2" />
+        <path d="M7.2 12.4l3.2 3.2 6.4-6.8" style="fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" />
+      </symbol>
+      <!-- 로그인 버튼 로고. 빨강, 파랑 규칙에 따라 구글 G는 한 색(검정)으로 -->
+      <symbol id="logo-kakao" viewBox="0 0 24 24">
+        <path d="M12 3.5c-5.25 0-9.5 3.3-9.5 7.38 0 2.62 1.76 4.93 4.4 6.24l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.51.06 1.03.1 1.56.1 5.25 0 9.5-3.3 9.5-7.4S17.25 3.5 12 3.5z" style="fill: currentColor" />
+      </symbol>
+      <symbol id="logo-google" viewBox="0 0 48 48">
+        <path style="fill: currentColor" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z" />
+        <path style="fill: currentColor" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z" />
+        <path style="fill: currentColor" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24c0 3.55.85 6.91 2.34 9.88l7.35-5.7z" />
+        <path style="fill: currentColor" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z" />
+      </symbol>
+    </svg>
+    <header class="app-header">
+      <h1>국내 여행 지도</h1>
+      <p class="header-count">
+        <svg class="flag-icon flag-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#flag" /></svg>
+        <span data-role="visited"></span>
+      </p>
+      <div class="header-actions btn-float">
+        <button id="reset-zoom" class="btn-chip" type="button">전체 지도 이동</button>
+        <!-- 계정 버튼: 로그아웃 상태는 사람 모양, 로그인하면 닉네임 첫 글자. 로그인 서버가 없으면 숨김 -->
+        <button id="account" class="btn-account" type="button" aria-label="로그인" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.8" style="fill: none; stroke: currentColor; stroke-width: 1.8" />
+            <path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round" />
+          </svg>
+          <span data-role="initial"></span>
+        </button>
+      </div>
+    </header>
+    <main class="map-wrap">
+      <div id="map" class="map">
+        <!-- 스크립트가 돌지 못할 때(휴대폰 파일 미리보기 등)만 남는 안내. main.js가 지도를 그리기 전에 지운다 -->
+        <p class="boot-fallback">지도를 불러오지 못했어요.<br />휴대폰의 파일 미리보기에서는 동작하지 않아요. 웹 브라우저(Chrome, Safari)에서 열어 주세요.</p>
+      </div>
+      <div id="fx" class="fx-layer" aria-hidden="true"></div>
+    </main>
+    <div class="sheet">
+      <section id="region-panel" class="region-panel" aria-live="polite" hidden>
+        <div class="region-panel-top">
+          <div class="region-panel-text">
+            <p data-role="badge" class="panel-caption" hidden></p>
+            <h2 data-role="title"></h2>
+            <p data-role="sub" class="muted"></p>
+          </div>
+          <!-- 후기 보기: 말풍선 + 개수 -->
+          <button data-role="reviews" class="btn-reviews" type="button" aria-label="후기 보기">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.2 3.2c-.3.2-.8 0-.8-.4V16.5h-.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round" /></svg>
+            <span data-role="review-count"></span>
+          </button>
+          <button data-role="visit" class="btn-round btn-flag" type="button" aria-pressed="false" aria-label="다녀온 곳으로 체크" title="다녀온 곳 체크">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#flag" /></svg>
+          </button>
+          <button data-role="close" class="btn-round btn-close" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div class="panel-actions">
+          <!-- 광역시 구 결과일 때만: 구 다시 뽑기 -->
+          <button data-role="sub-redraw" class="btn btn-sub-redraw" type="button" hidden></button>
+          <button data-role="sub-draw" class="btn btn-sub-draw" type="button">
+            <span data-role="sub-draw-text">읍면동까지 뽑기</span>
+          </button>
+        </div>
+      </section>
+      <section id="draw-bar" class="draw-bar">
+        <!-- 안 간 곳만 뽑기: 켜면 다녀온 곳은 후보에서 뺀다 -->
+        <label class="draw-option">
+          <input data-role="only-unvisited" class="switch" type="checkbox" role="switch" />
+          <span>안 간 곳만 뽑기</span>
+        </label>
+        <button id="draw-scope" data-role="scope" class="draw-scope" type="button" aria-haspopup="dialog">
+          <span data-role="scope-label">전국</span>
+        </button>
+        <button data-role="draw" class="btn btn-primary draw-btn" type="button"><span data-role="draw-text">여행지 뽑기</span></button>
+      </section>
+      <footer class="attribution">
+        지도: 통계청 SGIS 행정동 경계(공공누리 제1유형), 가공
+        <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a>
+        (CC BY 4.0)
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+    <!-- 뽑기 범위 시트 -->
+    <dialog id="scope-sheet" class="bottom-sheet scope-sheet" aria-labelledby="scope-title">
+      <h2 id="scope-title">뽑기 범위</h2>
+      <div data-role="groups" class="scope-groups"></div>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 후기 목록 시트 -->
+    <dialog id="review-list-sheet" class="bottom-sheet review-sheet" aria-labelledby="review-list-title">
+      <div class="review-sheet-head">
+        <h2 id="review-list-title" data-role="title"></h2>
+        <button data-role="write" class="btn btn-primary btn-write" type="button">후기 남기기</button>
+      </div>
+      <p data-role="preview-note" class="fine-print" hidden>미리보기에서는 새로고침하면 후기가 사라져요</p>
+      <div data-role="list" class="review-list"></div>
+      <p data-role="empty" class="review-empty" hidden>아직 후기가 없어요. 첫 후기를 남겨 보세요</p>
+      <button data-role="more" class="btn btn-outline" type="button" hidden>더 보기</button>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 후기 쓰기, 고치기 시트 -->
+    <dialog id="review-form-sheet" class="bottom-sheet" aria-labelledby="review-form-title">
+      <form data-role="form" novalidate>
+        <h2 id="review-form-title" data-role="title"></h2>
+        <p class="review-form-region"><span data-role="region"></span></p>
+        <div data-role="place-row" class="review-place-row" hidden>
+          <span data-role="place"></span>
+          <button data-role="place-clear" class="btn-round btn-place-clear" type="button" aria-label="읍면동 빼기">✕</button>
+        </div>
+        <label class="field-label" for="review-date">방문 날짜</label>
+        <input id="review-date" data-role="date" class="text-input" type="date" required />
+        <label class="field-label" for="review-content">좋았던 점</label>
+        <textarea id="review-content" data-role="content" class="text-input text-area" rows="5" placeholder="어디가 좋았는지, 무엇을 먹었는지 들려주세요" aria-describedby="review-help review-error"></textarea>
+        <div class="review-form-foot">
+          <p id="review-help" class="fine-print">연락처나 주소 같은 개인정보는 적지 말아 주세요</p>
+          <span data-role="counter" class="review-counter" aria-live="polite"></span>
+        </div>
+        <!-- 사진 (6단계): 고르면 바로 줄여서 미리 보여 줌 -->
+        <div data-role="photos" class="photo-field">
+          <div class="photo-field-head">
+            <span class="field-label">사진</span>
+            <span data-role="photo-count" class="review-counter"></span>
+          </div>
+          <div data-role="photo-grid" class="photo-grid"></div>
+          <button data-role="photo-add" class="btn btn-outline btn-photo-add" type="button">사진 추가</button>
+          <input data-role="photo-input" type="file" accept="image/*" multiple hidden />
+          <p class="fine-print photo-help">첫 사진이 대표 사진이에요. 다른 사진을 누르면 대표로 바뀌어요. 촬영 위치 같은 정보는 지우고 올려요</p>
+        </div>
+        <p id="review-error" data-role="error" class="form-error" role="alert" hidden></p>
+        <button data-role="submit" class="btn btn-primary btn-block" type="submit">올리기</button>
+      </form>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 신고 시트 (7단계) -->
+    <dialog id="report-sheet" class="bottom-sheet" aria-labelledby="report-title">
+      <form data-role="form" novalidate>
+        <h2 id="report-title">후기 신고</h2>
+        <p data-role="author" class="muted"></p>
+        <fieldset class="report-reasons">
+          <legend class="field-label">신고 사유</legend>
+          <div data-role="reasons" class="report-reason-list"></div>
+        </fieldset>
+        <label class="field-label" for="report-detail">자세한 내용 (선택, 기타는 꼭 적어 주세요)</label>
+        <textarea id="report-detail" data-role="detail" class="text-input report-detail" rows="2" placeholder="어떤 점이 문제인지 적어 주세요"></textarea>
+        <p class="fine-print report-help">신고가 여러 번 쌓이면 후기가 바로 가려지고, 운영자가 확인해요. 누가 신고했는지는 작성자에게 보이지 않아요</p>
+        <p data-role="error" class="form-error" role="alert" hidden></p>
+        <button data-role="submit" class="btn btn-primary btn-block" type="submit">신고하기</button>
+      </form>
+      <form method="dialog"><button class="btn btn-text" value="cancel">취소</button></form>
+    </dialog>
+    <!-- 사진 크게 보기 (옆으로 넘김) -->
+    <dialog id="photo-viewer" class="photo-viewer" aria-label="사진 크게 보기">
+      <div data-role="track" class="viewer-track"></div>
+      <div class="viewer-bar">
+        <button data-role="prev" class="viewer-nav" type="button" aria-label="이전 사진">‹</button>
+        <span data-role="counter" class="viewer-counter" aria-live="polite"></span>
+        <button data-role="next" class="viewer-nav" type="button" aria-label="다음 사진">›</button>
+      </div>
+      <form method="dialog"><button class="viewer-close" value="close" aria-label="닫기">✕</button></form>
+    </dialog>
+    <!-- 확인 시트 (지우기 등) -->
+    <dialog id="confirm-sheet" class="bottom-sheet" aria-labelledby="confirm-message">
+      <h2 id="confirm-message" data-role="message"></h2>
+      <form method="dialog" class="sheet-actions">
+        <button class="btn btn-outline" value="cancel">취소</button>
+        <button data-role="ok" class="btn btn-primary btn-confirm-ok" value="ok">확인</button>
+      </form>
+    </dialog>
+    <!-- 로그인 시트 -->
+    <dialog id="login-sheet" class="bottom-sheet" aria-labelledby="login-title">
+      <h2 id="login-title">로그인</h2>
+      <p data-role="reason" class="muted"></p>
+      <div data-role="providers" class="provider-list"></div>
+      <p class="fine-print">화면에는 닉네임만 보이고 이메일은 공개되지 않아요.</p>
+      <form method="dialog"><button class="btn btn-text" value="cancel">나중에</button></form>
+    </dialog>
+    <!-- 닉네임 시트 (처음 로그인, 바꾸기) -->
+    <dialog id="nickname-sheet" class="bottom-sheet" aria-labelledby="nickname-title">
+      <form data-role="form" novalidate>
+        <h2 id="nickname-title" data-role="title"></h2>
+        <p data-role="desc" class="muted"></p>
+        <label class="visually-hidden" for="nickname-input">닉네임</label>
+        <div class="nickname-row">
+          <input id="nickname-input" data-role="input" class="text-input" type="text" autocomplete="nickname" enterkeyhint="done" aria-describedby="nickname-error" />
+          <button data-role="suggest" class="btn-round" type="button" aria-label="다른 닉네임 추천" title="다른 닉네임 추천">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round" /></svg>
+          </button>
+        </div>
+        <p id="nickname-error" data-role="error" class="form-error" role="alert" hidden></p>
+        <button data-role="submit" class="btn btn-primary btn-block" type="submit">시작하기</button>
+      </form>
+      <form method="dialog"><button class="btn btn-text" value="cancel">나중에</button></form>
+    </dialog>
+    <!-- 내 계정 시트 -->
+    <dialog id="account-sheet" class="bottom-sheet" aria-labelledby="account-title">
+      <p class="muted" id="account-title">내 계정</p>
+      <h2 data-role="nickname"></h2>
+      <div class="sheet-actions">
+        <button data-role="rename" class="btn btn-outline" type="button">닉네임 바꾸기</button>
+        <button data-role="signout" class="btn btn-outline" type="button">로그아웃</button>
+      </div>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
