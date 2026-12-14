@@ -1,6 +1,9 @@
 import './style.css';
 import { loadMapData } from './core/map/mapData.js';
 import { listVisits, setVisit } from './core/api/visits.js';
+import { recordDraw, listRecentDraws } from './core/api/draws.js';
+import { recentFromHistory } from './core/draw/weighted.js';
+import { drawConfig } from './config/drawConfig.js';
 import { createMapView } from './ui/map/mapView.js';
 import { createRegionPanel } from './ui/map/regionPanel.js';
 import { createDrawBar } from './ui/draw/drawBar.js';
@@ -15,17 +18,43 @@ let mapView;
 let drawBar;
 const showToast = createToast(document.querySelector('#toast'));
 
-async function applyVisit(region, on) {
-  visits = await setVisit(region.code, on);
-  mapView.setVisited(region.code, on, { animate: true });
-  if (panel.current()?.code === region.code) panel.setVisited(on);
+// 다녀온 곳 화면 갱신 (지도, 패널, 헤더 수)
+function showVisited(code, on, animate) {
+  if (on) visits.add(code);
+  else visits.delete(code);
+  mapView.setVisited(code, on, { animate });
+  if (panel.current()?.code === code) panel.setVisited(on);
   updateCount();
+}
+
+// 화면을 먼저 바꾸고 서버에 저장. 실패하면 되돌린다.
+async function applyVisit(region, on) {
+  showVisited(region.code, on, true);
+  try {
+    await setVisit(region.code, on);
+  } catch {
+    showVisited(region.code, !on, false);
+    showToast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+  }
+}
+
+// 로그인, 로그아웃 때 다녀온 곳과 최근 뽑기 이력을 그 계정 것으로 바꾼다
+async function reloadUserData() {
+  const [next, history] = await Promise.all([listVisits(), listRecentDraws(drawConfig.historyLimit)]);
+  for (const code of visits) if (!next.has(code)) mapView.setVisited(code, false);
+  for (const code of next) if (!visits.has(code)) mapView.setVisited(code, true);
+  visits = next;
+  const current = panel.current();
+  if (current) panel.setVisited(visits.has(current.code));
+  updateCount();
+  drawBar.setHistory(recentFromHistory(history, { size: drawConfig.recentSize, subSize: drawConfig.subRecentSize }));
 }
 
 // 로그인 (3단계). 로그인 서버 설정이 없으면(미리보기) 가드가 꺼져 모든 동작이 그대로 된다.
 const auth = createAuthController({
   accountButton: document.querySelector('#account'),
   showToast,
+  onSessionChange: reloadUserData,
   // 로그인 전에 하려던 동작을 돌아와서 마저 한다
   onResume: (action) => {
     if (action.type === 'visit' && activeCodes.has(action.regionCode)) {
@@ -70,6 +99,10 @@ drawBar = createDrawBar(document.querySelector('#draw-bar'), {
     drawBar.setRetry(true);
     mapView.setDim(true);
   },
+  // 뽑기 이력 저장 (로그인했을 때만 실제로 남음). 실패해도 뽑기는 그대로
+  onDraw: (draw) => {
+    recordDraw(draw).catch(() => {});
+  },
   onSubResult: (region, dong) => {
     panel.show(region, { mode: 'sub', dong, isVisited: visits.has(region.code) });
     drawBar.setRetry(true);
@@ -84,10 +117,5 @@ function updateCount() {
 
 document.querySelector('#reset-zoom').addEventListener('click', () => mapView.resetZoom());
 updateCount();
-listVisits()
-  .then((set) => {
-    visits = set;
-    for (const code of visits) mapView.setVisited(code, true);
-    updateCount();
-  })
-  .then(() => auth.start()); // 다녀온 곳을 먼저 그린 뒤 로그인 확인 (이어 할 동작이 그 위에서 돌도록)
+// 로그인 확인 → 그 계정의 다녀온 곳, 이력 불러오기(reloadUserData) → 로그인 전에 하려던 동작 이어 하기
+auth.start();

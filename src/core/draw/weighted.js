@@ -32,3 +32,18 @@ export function pushRecent(recent, code, size) {
   next.push(code);
   return next.slice(-size);
 }
+
+// 서버 뽑기 이력(최신이 앞)으로 최근 목록을 만든다 (로그인 후 다른 기기에서 뽑은 것도 중복 줄이기에 반영)
+// 시군은 시군 뽑기 결과만, 읍면동은 시군별로 모은다. 결과 배열은 pushRecent와 같이 최신이 뒤.
+export function recentFromHistory(history, { size, subSize }) {
+  const recent = [];
+  const subRecent = new Map();
+  for (const { regionCode, dongCode } of [...history].reverse()) {
+    if (dongCode) {
+      subRecent.set(regionCode, pushRecent(subRecent.get(regionCode) ?? [], dongCode, subSize));
+    } else {
+      recent.splice(0, recent.length, ...pushRecent(recent, regionCode, size));
+    }
+  }
+  return { recent, subRecent };
+}

@@ -11,17 +11,18 @@ const SCOPE_KEY = 'drawScope';
 
 /**
  * @param {HTMLElement} container #draw-bar
- * @param {{ regions: object[], mapView: object, overlay: HTMLElement, getVisited?: () => Set<string>, onResult: (region) => void, onSubResult?: (region, dong) => void }} opts
+ * @param {{ regions: object[], mapView: object, overlay: HTMLElement, getVisited?: () => Set<string>, onResult: (region) => void, onSubResult?: (region, dong) => void, onDraw?: (draw) => void }} opts
  *   overlay: 연출(다트 등)을 그릴 지도 위 레이어
  *   getVisited: 다녀온 지역 코드 (안 간 곳 우선 뽑기용)
+ *   onDraw: 뽑기 하나가 끝날 때마다 { regionCode, dongCode, method, scope } (이력 저장용)
  */
-export function createDrawBar(container, { regions, mapView, overlay, getVisited = () => new Set(), onResult, onSubResult = () => {} }) {
+export function createDrawBar(container, { regions, mapView, overlay, getVisited = () => new Set(), onResult, onSubResult = () => {}, onDraw = () => {} }) {
   const selectEl = container.querySelector('[data-role="scope"]');
   const button = container.querySelector('[data-role="draw"]');
   const buttonText = container.querySelector('[data-role="draw-text"]');
 
   const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
-  // 도 / 특별시와 광역시 묶음 제목(optgroup) 아래에 넣는다
+  // 전체 / 도 / 광역시 묶음 제목(optgroup) 아래에 넣는다 (모든 항목이 같은 들여쓰기)
   const groups = new Map();
   for (const s of scopes) {
     let parent = selectEl;
@@ -51,9 +52,10 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
 
   let lastCode = null;
   let lastSubCode = null;
-  // 최근 뽑힌 곳 (중복 줄이기). 뽑기 이력은 사용자 데이터라 저장하지 않고 메모리에만 둔다.
+  // 최근 뽑힌 곳 (중복 줄이기). 메모리에만 두고, 로그인하면 서버 이력으로 채운다 (setHistory).
+  // 이력 저장은 onDraw로 바깥(core/api/draws)에 맡긴다.
   let recent = [];
-  const subRecent = new Map(); // 시군 코드 → 최근 뽑힌 읍면동
+  let subRecent = new Map(); // 시군 코드 → 최근 뽑힌 읍면동
   let busy = false;
 
   function setBusy(on) {
@@ -75,6 +77,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
     // 서울처럼 한 칸뿐인 범위: 같은 곳만 나오므로 바로 읍면동 뽑기
     if (pool.length === 1) {
       lastCode = region.code;
+      onDraw({ regionCode: region.code, dongCode: null, method: drawConfig.defaultMethod, scope: selectEl.value });
       onResult(region);
       await runSub(region);
       return;
@@ -98,6 +101,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
     lastCode = region.code;
     lastSubCode = null;
     recent = pushRecent(recent, region.code, drawConfig.recentSize);
+    onDraw({ regionCode: region.code, dongCode: null, method: drawConfig.defaultMethod, scope: selectEl.value });
     mapView.select(region.code, { zoomTo: true });
     onResult(region);
   }
@@ -129,6 +133,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
       });
       lastSubCode = dong.code;
       subRecent.set(region.code, pushRecent(subRecent.get(region.code) ?? [], dong.code, drawConfig.subRecentSize));
+      onDraw({ regionCode: region.code, dongCode: dong.code, method: drawConfig.defaultMethod, scope: 'sub' });
       mapView.setSubClass(dong.code, 'is-picked', true);
       mapView.showSubLabel(dong.code, dong.name);
       mapView.focusMany([dong.code], { ...drawConfig.subResultFocus, sub: true }); // 뽑힌 동네로 더 확대
@@ -143,6 +148,12 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
     if (buttonText) buttonText.textContent = on ? '다시 뽑기' : '여행지 뽑기';
   }
 
+  // 로그인, 로그아웃 때 최근 목록을 바꾼다 (서버 이력 또는 빈 목록)
+  function setHistory(next) {
+    recent = next.recent;
+    subRecent = next.subRecent;
+  }
+
   button.addEventListener('click', run);
-  return { run, runSub, setRetry, isBusy: () => busy };
+  return { run, runSub, setRetry, setHistory, isBusy: () => busy };
 }

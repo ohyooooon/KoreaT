@@ -4,7 +4,9 @@ import { scopeKeyOf } from '../map/regions.js';
 
 export const SCOPE_ALL = 'all';
 // 범위 묶음 (드롭다운 묶음 제목)
-export const SCOPE_GROUPS = { province: '도', metro: '특별시와 광역시' };
+// 드롭다운 묶음 제목. 2026-12-14 사용자 요청: '특별시와 광역시'가 길어서 '광역시'로 줄임 (서울, 세종 포함).
+// all: 전국도 묶음 안에 넣어 들여쓰기를 다른 항목과 맞춘다.
+export const SCOPE_GROUPS = { all: '전체', province: '도', metro: '광역시' };
 
 // 범위 선택지: 전국 + 지역이 minSize개 이상인 시도 (order 순, 없으면 코드 순)
 export function listScopes(regions, { minSize = 1, order = [] } = {}) {
@@ -24,7 +26,7 @@ export function listScopes(regions, { minSize = 1, order = [] } = {}) {
       if (ia !== ib) return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib);
       return a.id.localeCompare(b.id);
     });
-  return [{ id: SCOPE_ALL, label: '전국', group: null, count: regions.length }, ...sidos];
+  return [{ id: SCOPE_ALL, label: '전국', group: 'all', count: regions.length }, ...sidos];
 }
 
 // 범위와 제외 코드로 후보를 거른다

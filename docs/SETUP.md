@@ -9,7 +9,9 @@
    - Project URL → `VITE_SUPABASE_URL`
    - anon / public 키 → `VITE_SUPABASE_ANON_KEY`
    - **service_role 키는 어디에도 넣지 않는다.**
-3. 테이블 만들기: SQL Editor에 `supabase/migrations/20261214000000_profiles.sql` 내용을 붙여 넣고 Run.
+3. 테이블 만들기: SQL Editor에 `supabase/migrations/`의 SQL 파일을 **파일 이름 순서대로** 붙여 넣고 Run.
+   - `20261214000000_profiles.sql` (닉네임)
+   - `20261214010000_visits_draws.sql` (다녀온 곳, 뽑기 이력)
    (CLI를 쓰면 `npx supabase link --project-ref <ref>` 뒤 `npx supabase db push`)
 4. Authentication → URL Configuration
    - Site URL: `https://<도메인>`
@@ -53,4 +55,5 @@ npm run dev                  # http://localhost:5173
 ## 확인
 - 헤더 오른쪽 사람 버튼 → 카카오, 구글로 로그인 → 닉네임 정하기 → 버튼에 닉네임 첫 글자.
 - 로그아웃 상태에서 깃발 → 로그인 창 → 로그인하고 돌아오면 그 지역이 열리고 깃발이 꽂힌다.
+- 깃발을 꽂으면 `visits`에, 뽑기를 하면 `draws`에 행이 생긴다. 다른 기기에서 같은 계정으로 로그인하면 같은 곳이 체크돼 있다.
 - Supabase Table Editor의 `profiles`에 닉네임이 생긴다. 다른 계정으로 같은 닉네임을 쓰면 '이미 누가 쓰고 있어요'.

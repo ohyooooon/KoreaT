@@ -9,10 +9,12 @@ import { validateNickname, suggestNickname } from '../../core/auth/nickname.js';
 import { createAuthSheets } from './authSheets.js';
 
 /**
- * @param {{ accountButton: HTMLElement, showToast: (msg) => void, onResume: (action) => void, onUserChanged?: () => void }} opts
+ * @param {{ accountButton: HTMLElement, showToast: (msg) => void, onResume: (action) => void, onSessionChange?: () => Promise<void>|void }} opts
  *   onResume: 로그인 전에 하려던 동작을 이어서 한다 (예: 깃발 꽂기)
+ *   onSessionChange: 시작할 때와 로그인, 로그아웃 때. 사용자 데이터(다녀온 곳, 이력)를 다시 불러온다.
+ *     하려던 동작(onResume)은 이게 끝난 뒤에 이어 한다 (다시 불러오기가 방금 한 체크를 덮지 않게).
  */
-export function createAuthController({ accountButton, showToast, onResume, onUserChanged = () => {} }) {
+export function createAuthController({ accountButton, showToast, onResume, onSessionChange = () => {} }) {
   let profile = null;
 
   const sheets = createAuthSheets(document, {
@@ -86,17 +88,30 @@ export function createAuthController({ accountButton, showToast, onResume, onUse
     accountButton.classList.toggle('is-signed-in', !!(user && profile));
   }
 
-  // 로그인한 사용자의 닉네임을 불러온다. 없으면 정하라고 띄운다.
+  // 로그인한 사용자의 닉네임을 불러온다. 불러오지 못하면 false (닉네임이 없는 것과 구분)
   async function loadProfile() {
     profile = null;
     const user = getUser();
-    if (!user) return;
+    if (!user) return true;
     try {
       profile = await getMyProfile(user.id);
+      return true;
     } catch {
       showToast('계정 정보를 불러오지 못했어요');
-      return;
+      return false;
     }
+  }
+
+  // 세션이 정해질 때마다: 닉네임 → 사용자 데이터 → (닉네임이 있으면) 하려던 동작, (없으면) 닉네임 정하기
+  async function settle() {
+    const loaded = await loadProfile();
+    renderAccount();
+    try {
+      await onSessionChange();
+    } catch {
+      showToast('기록을 불러오지 못했어요');
+    }
+    if (!getUser() || !loaded) return;
     if (profile) resumePending();
     else sheets.askNickname({ initial: suggestNickname(), first: true });
   }
@@ -122,20 +137,18 @@ export function createAuthController({ accountButton, showToast, onResume, onUse
     guard,
     async start() {
       renderAccount();
-      if (!isBackendReady()) return;
+      if (!isBackendReady()) {
+        await onSessionChange(); // 미리보기: 이 브라우저의 임시 기록
+        return;
+      }
       try {
         await initSession();
       } catch {
         showToast('로그인 상태를 확인하지 못했어요');
       }
       cleanReturnUrl();
-      await loadProfile();
-      renderAccount();
-      onUserChange(async () => {
-        await loadProfile();
-        renderAccount();
-        onUserChanged();
-      });
+      await settle();
+      onUserChange(settle);
     },
     isSignedIn: () => !!(getUser() && profile),
   };
