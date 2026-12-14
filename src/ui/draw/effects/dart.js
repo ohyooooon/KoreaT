@@ -33,19 +33,26 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function aim({ reticle, codes, point, setClass, targetPt, target, cfg, random }) {
   const pts = codes.map((code) => ({ code, p: point(code) })).filter((c) => c.p);
   const near = (pos) => [...pts].sort((a, b) => dist(a.p, pos) - dist(b.p, pos));
+  // 범위 크기 (후보 위치들을 감싸는 상자의 대각선): 범위 전체를 훑을 때 기준 거리
+  const xs = pts.map((c) => c.p.x);
+  const ys = pts.map((c) => c.p.y);
+  const span = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   return new Promise((resolve) => {
     const start = performance.now();
     let last = start;
     let pos = { ...pts[Math.floor(random() * pts.length)].p };
     let vel = { x: 0, y: 0 };
     let wp = pickNext(pos);
+    let wpAt = start;
     let lit = null;
     reticle.style.transition = 'none';
 
-    // 지금 위치에서 가까운 후보 몇 개 중 하나 (먼 곳으로 순간 이동하지 않게)
+    // 범위 전체에서 다음 경유점: 지금 위치에서 범위 크기의 일정 비율 이상 떨어진 후보 중 하나
+    // (가까운 곳만 맴돌지 않고 범위 전체를 크게 훑는다. 이동은 스프링이라 순간 이동은 없다)
     function pickNext(from) {
-      const cands = near(from).slice(1, 1 + cfg.aimHopNearest);
-      return { ...(cands[Math.floor(random() * cands.length)] ?? pts[0]).p };
+      const far = pts.filter((c) => dist(c.p, from) >= span * cfg.aimHopMinDist);
+      const pool = far.length ? far : pts;
+      return { ...pool[Math.floor(random() * pool.length)].p };
     }
 
     function frame(now) {
@@ -56,12 +63,16 @@ function aim({ reticle, codes, point, setClass, targetPt, target, cfg, random })
       if (approaching) wp = targetPt;
       // 스프링: 처음엔 빠르게, 갈수록 느리게
       const k = lerp(cfg.aimStiffStart, cfg.aimStiffEnd, t);
-      const c = 2 * Math.sqrt(k) * 0.9;
+      const c = 2 * Math.sqrt(k) * cfg.aimDamping; // 1보다 작으면 살짝 지나쳤다 돌아오며 곡선을 그린다
       vel.x += (k * (wp.x - pos.x) - c * vel.x) * dt;
       vel.y += (k * (wp.y - pos.y) - c * vel.y) * dt;
       pos.x += vel.x * dt;
       pos.y += vel.y * dt;
-      if (!approaching && dist(pos, wp) < 6) wp = pickNext(pos);
+      // 경유점에 거의 닿았거나 너무 오래 걸리면 다음 경유점으로 (속도가 붙은 채로 방향이 바뀌어 곡선을 그린다)
+      if (!approaching && (dist(pos, wp) < span * 0.08 || now - wpAt > cfg.aimHopMaxMs)) {
+        wp = pickNext(pos);
+        wpAt = now;
+      }
       // 손떨림: 갈수록 작아진다
       const amp = lerp(cfg.tremorPx, cfg.tremorPx * 0.3, t);
       const ox = amp * (Math.sin(now / 83) + 0.6 * Math.sin(now / 37));
