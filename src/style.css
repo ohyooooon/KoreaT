@@ -135,11 +135,11 @@ body {
 .fx-layer { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 .fx-reticle {
   position: absolute;
-  left: -15px;
-  top: -15px;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--ink);
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border: 1.8px solid var(--ink);
   border-radius: 50%;
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.8);
 }
@@ -150,17 +150,17 @@ body {
   left: 50%;
   top: 50%;
 }
-.fx-reticle::before { width: 60%; height: 2px; transform: translate(-50%, -50%); }
-.fx-reticle::after { width: 2px; height: 60%; transform: translate(-50%, -50%); }
+.fx-reticle::before { width: 60%; height: 1.5px; transform: translate(-50%, -50%); }
+.fx-reticle::after { width: 1.5px; height: 60%; transform: translate(-50%, -50%); }
 .fx-reticle.is-locked { border-color: #c2410c; animation: lock 0.22s ease-out; }
 @keyframes lock { from { scale: 1.6; } to { scale: 1; } }
 .fx-dart { position: absolute; filter: drop-shadow(2px 4px 3px rgb(0 0 0 / 0.3)); }
 .fx-dart svg { display: block; }
 .fx-ripple {
   position: absolute;
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--selected);
+  width: 36px;
+  height: 36px;
+  border: 2.5px solid var(--selected);
   border-radius: 50%;
 }
 

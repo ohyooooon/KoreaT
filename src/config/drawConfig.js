@@ -24,6 +24,7 @@ export const drawConfig = {
   subEffect: 'dart',
   // 다트 연출 (ms)
   dart: {
+    sizePx: 44, // 다트 그림 크기 (화면 px)
     settleMs: 500, // 범위로 확대하는 애니메이션을 기다리는 시간
     aimMs: 1500, // 조준경이 후보 위를 도는 시간
     aimStartIntervalMs: 110,
