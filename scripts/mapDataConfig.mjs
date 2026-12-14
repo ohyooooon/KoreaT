@@ -4,7 +4,7 @@ export const SOURCE_VERSION = 'ver20261001';
 export const SOURCE_URL = `https://raw.githubusercontent.com/vuski/admdongkor/master/${SOURCE_VERSION}/HangJeongDong_${SOURCE_VERSION}.geojson`;
 
 // 경계 단순화 비율 (남길 점의 비율). 낮을수록 파일이 작고 경계가 거칠어진다.
-export const SIMPLIFY_PERCENT = '4%';
+export const SIMPLIFY_PERCENT = '4%'; // 현재 미사용: 시군 경계는 단순화한 읍면동을 합쳐 만든다 (DONG_SIMPLIFY_PERCENT를 따름)
 // 지도에서 잘라낼 먼 섬 (폴리곤 조각의 중심이 범위 안이면 뺀다). 경계가 모두 빠진 지역은 목록에서도 빠진다.
 // 2026-12-14 사용자 결정: 지도를 크게 보이게 하려고 서해 북쪽 섬과 동해 섬을 뺀다
 export const EXCLUDE_AREAS = [

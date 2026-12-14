@@ -54,6 +54,7 @@
 - 읍면동 뽑기 보기 개선: 깜빡임, 결과를 진한 주황으로(바탕 연한 살구와 대비). 2차 뽑기 때 시군을 화면에 꽉 차게(`drawConfig.subFocus`), 결과 동네로 한 번 더 확대(`subResultFocus`). 지도 확대 상한 12 → 40
 - 조준 움직임 개선: 무작위 순간 이동 → 가까운 후보로 스프링처럼 옮겨 다니며 손떨림, 점점 느려지다 결과로 접근 (requestAnimationFrame). 조준경 아래 후보가 깜빡임. 수치는 `drawConfig.dart.aim*`, `tremorPx`
 - 조준경 훑기 범위 확대: 다음 경유점을 범위 크기의 35% 이상 떨어진 후보에서 골라 전국이나 도 전체를 크게 훑음 (`aimHopMinDist`, `aimHopMaxMs`). 감쇠를 낮춰 꺾임 대신 곡선으로 돔 (`aimDamping`)
+- 읍면동 경계 어긋남 수정: 시군과 읍면동을 따로 단순화해 결과 화면에 경계 틈 조각이 보이던 문제. 시군 경계를 단순화한 읍면동을 합쳐 만들도록 변경 (`scripts/build-map-data.mjs`). korea.topo.json 126KB → 108KB
 - 뽑기 결과가 나오면 다른 지역 반투명 (`mapView.setDim`), 패널을 닫으면 해제
 - 지도 직접 탭 선택 제거 (2026-12-14 사용자 결정: 지역은 뽑기로만). 확대, 이동은 유지
 - 안 간 곳 우선 뽑기: `core/draw/weighted.js` (기본 방식). 깃발 꽂은 곳 ×0.15, 최근 뽑힌 12곳(읍면동은 시군별 8곳) ×0.1, 직전 결과는 제외. `drawConfig.weights`/`recentSize`. 최근 목록은 메모리에만 (뽑기 이력 저장은 4단계 Supabase)

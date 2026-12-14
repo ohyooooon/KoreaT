@@ -99,26 +99,21 @@ async function main() {
   }
 
   // 읍면동 경계 + 이름 (앱에서 2차 뽑기 때 늦게 불러온다)
-  const dongCmd = [
+  // 시군 경계는 단순화한 읍면동을 합쳐서 만든다. 따로 단순화하면 두 경계가 어긋나
+  // 읍면동 뽑기 때 시군 경계와 읍면동 사이에 틈(조각)이 보인다 (2026-12-14 수정).
+  const cmd = [
     '-i dongs.json',
     `-simplify ${DONG_SIMPLIFY_PERCENT} keep-shapes`,
     '-clean',
     '-rename-layers dongs',
-    `-o dongs.topo.json format=topojson quantization=${QUANTIZATION}`,
+    `-o dongs.topo.json target=dongs format=topojson quantization=${QUANTIZATION}`,
+    '-dissolve r copy-fields=r + name=regions',
+    '-rename-fields target=regions code=r',
+    `-o korea.topo.json target=regions format=topojson quantization=${QUANTIZATION}`,
   ].join(' ');
-  const dongOut = await mapshaper.applyCommands(dongCmd, { 'dongs.json': { type: 'FeatureCollection', features: dongs } });
-  await fs.writeFile(path.join(outDir, 'dongs.topo.json'), dongOut['dongs.topo.json']);
-  console.log(`읍면동 ${dongs.length}개, dongs.topo.json ${(dongOut['dongs.topo.json'].length / 1024).toFixed(0)}KB`);
-
-  const cmd = [
-    '-i input.json',
-    '-dissolve code',
-    `-simplify ${SIMPLIFY_PERCENT} keep-shapes`,
-    '-clean',
-    '-rename-layers regions',
-    `-o korea.topo.json format=topojson quantization=${QUANTIZATION}`,
-  ].join(' ');
-  const out = await mapshaper.applyCommands(cmd, { 'input.json': raw });
+  const out = await mapshaper.applyCommands(cmd, { 'dongs.json': { type: 'FeatureCollection', features: dongs } });
+  await fs.writeFile(path.join(outDir, 'dongs.topo.json'), out['dongs.topo.json']);
+  console.log(`읍면동 ${dongs.length}개, dongs.topo.json ${(out['dongs.topo.json'].length / 1024).toFixed(0)}KB`);
   await fs.writeFile(path.join(outDir, 'korea.topo.json'), out['korea.topo.json']);
 
   const list = [...regions.values()].sort((a, b) => a.code.localeCompare(b.code));
