@@ -2,10 +2,13 @@
 // args: { mapView, overlay, setClass, codes(후보), target(결과 코드), sub(읍면동이면 true), durationMs }
 import { playShuffle } from './blink.js';
 import { playDart } from './dart.js';
+import { playMarker } from './marker.js';
 
 export const effects = {
   blink: ({ setClass, codes, durationMs }) => playShuffle(setClass, codes, { durationMs }),
   dart: playDart,
+  // 유성매직 던지기 (2026-12-14 사용자 제안)
+  marker: playMarker,
 };
 
 export function getEffect(name) {

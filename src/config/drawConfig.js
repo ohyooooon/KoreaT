@@ -40,9 +40,21 @@ export const drawConfig = {
   subResultFocus: { maxZoom: 90, fill: 0.45 },
   // 광역시 구 안에서 동 뽑기: 그 구를 화면에 꽉 차게 (서울 구는 작아서 많이 확대)
   guDongFocus: { maxZoom: 90, fill: 0.94 },
-  // 연출 종류 (ui/draw/effects의 키): 'dart' | 'blink'
-  effect: 'dart',
-  subEffect: 'dart',
+  // 연출 종류 (ui/draw/effects의 키): 'marker' | 'dart' | 'blink'
+  // 2026-12-14 사용자 제안으로 다트 → 유성매직. 다트로 돌리려면 'dart'
+  effect: 'marker',
+  subEffect: 'marker',
+  // 유성매직 던지기 (조준, 고정 수치는 아래 dart 것을 같이 씀)
+  marker: {
+    sizePx: 60, // 매직 그림 크기 (화면 px)
+    flyMs: 560, // 날아오는 시간
+    spinTurns: 1.5, // 날아오며 도는 바퀴 수
+    inkMs: 240, // 잉크가 번지는 시간
+    rollMs: 420, // 닿고 나서 튀었다가 쓰러지는 시간
+    restDeg: 22, // 쓰러진 뒤 기울기 (도)
+    holdMs: 500, // 떨어진 뒤 결과로 확대하기 전 멈춤
+    fadeMs: 300,
+  },
   // 다트 연출 (ms)
   dart: {
     sizePx: 44, // 다트 그림 크기 (화면 px)

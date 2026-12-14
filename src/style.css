@@ -176,6 +176,11 @@ body {
 @keyframes lock { from { scale: 1.6; } to { scale: 1; } }
 .fx-dart { position: absolute; filter: drop-shadow(2px 4px 3px rgb(0 0 0 / 0.3)); }
 .fx-dart svg { display: block; }
+/* 유성매직 연출 */
+.fx-marker { position: absolute; filter: drop-shadow(2px 5px 3px rgb(0 0 0 / 0.32)); }
+.fx-marker svg { display: block; }
+.fx-ink { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%); }
+.fx-ink svg { display: block; }
 .fx-ripple {
   position: absolute;
   width: 36px;

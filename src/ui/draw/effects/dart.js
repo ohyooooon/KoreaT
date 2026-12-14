@@ -2,7 +2,7 @@
 // 결과는 미리 정해져 있고(core/draw), 여기서는 보여 주기만 한다.
 import { drawConfig } from '../../../config/drawConfig.js';
 
-const FLASH = 'is-flash';
+export const FLASH = 'is-flash';
 const DART_PX = drawConfig.dart.sizePx; // 화면에 그리는 다트 크기
 const TIP = (6 * DART_PX) / 72; // 다트 그림에서 끝(촉)의 위치 (px, 72px 그림 기준 6)
 // 고정 그림이라 innerHTML로 넣는다 (사용자 입력 없음)
@@ -14,9 +14,9 @@ const DART_SVG = `<svg viewBox="0 0 72 72" width="${DART_PX}" height="${DART_PX}
   <path d="M52 52 L69 47 L60 60 Z M52 52 L47 69 L60 60 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>
 </svg>`;
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function div(className) {
+export function div(className) {
   const el = document.createElement('div');
   el.className = className;
   return el;
@@ -101,12 +101,10 @@ function aim({ reticle, codes, point, setClass, targetPt, target, cfg, random })
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
- * @param {{ mapView: object, overlay: HTMLElement, setClass: Function, codes: string[], target: string, sub?: boolean, random?: () => number }} args
- * @returns {Promise<void>} 다트가 꽂히고 나면 resolve
+ * 1, 2단계: 조준하고 결과에 고정한다. 다트, 매직 연출이 함께 쓴다.
+ * @returns {Promise<{ p: { x: number, y: number }, reticle: HTMLElement } | null>} 고정한 화면 좌표와 조준경. 좌표를 못 구하면 null
  */
-export async function playDart({ mapView, overlay, setClass, codes, target, sub = false, random = Math.random }) {
-  const cfg = drawConfig.dart;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+export async function aimAndLock({ mapView, overlay, setClass, codes, target, sub = false, random = Math.random, cfg }) {
   const point = (code) => mapView.screenPointOf(code, { sub });
 
   await wait(cfg.settleMs); // 범위로 확대하는 애니메이션이 끝나기를 기다린다
@@ -124,13 +122,26 @@ export async function playDart({ mapView, overlay, setClass, codes, target, sub 
   const p = point(target);
   if (!p) {
     reticle.remove();
-    return;
+    return null;
   }
   moveTo(reticle, p, cfg.lockMs);
   setClass(target, FLASH, true); // 조준이 끝나면 결과만 깜빡인 채로 고정
   await wait(cfg.lockMs);
   reticle.classList.add('is-locked');
   await wait(cfg.lockHoldMs);
+  return { p, reticle };
+}
+
+/**
+ * @param {{ mapView: object, overlay: HTMLElement, setClass: Function, codes: string[], target: string, sub?: boolean, random?: () => number }} args
+ * @returns {Promise<void>} 다트가 꽂히고 나면 resolve
+ */
+export async function playDart({ mapView, overlay, setClass, codes, target, sub = false, random = Math.random }) {
+  const cfg = drawConfig.dart;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const locked = await aimAndLock({ mapView, overlay, setClass, codes, target, sub, random, cfg });
+  if (!locked) return;
+  const { p, reticle } = locked;
 
   // 3. 던지기: 화면 오른쪽 아래(엄지 쪽)에서 날아온다
   const dart = div('fx-dart');
