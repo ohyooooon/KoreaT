@@ -93,15 +93,16 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     labels.push({ code, x, y, el: text, flag: null, chars: name.textContent.length, area: path.area(feature) });
   }
 
-  // 다녀온 곳 깃발: 페이지에 하나 있는 <symbol id="flag">를 버튼, 헤더와 같이 쓴다.
+  // 다녀온 곳 표시: 페이지에 하나 있는 <symbol id="visit-mark">(초록 체크)를 쓴다.
+  // 버튼, 헤더는 깃발(#flag)이지만, 지도에선 깃발이 선택 지역 색과 겹쳐 안 보여서 따로 쓴다 (2026-12-14 사용자 요청).
   // 바깥 g는 위치(transform 속성), 안쪽 use는 꽂는 효과(CSS 애니메이션)를 맡는다.
   const flagLayer = svgEl('g', 'flag-layer');
   labelLayer.appendChild(flagLayer);
   function flagOf(l) {
     if (!l.flag) {
       const g = svgEl('g', 'flag-mark');
-      const use = svgEl('use', 'flag-on');
-      use.setAttribute('href', '#flag');
+      const use = svgEl('use', 'visit-mark');
+      use.setAttribute('href', '#visit-mark');
       use.setAttribute('width', 24);
       use.setAttribute('height', 24);
       g.appendChild(use);
@@ -110,10 +111,10 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     }
     return l.flag;
   }
-  // 깃대 아래 끝(심볼 좌표 6,21)이 (px, py)에 오도록 놓는다
+  // 표시의 가운데가 (px, py)에 오도록 놓는다
   function placeFlag(l, px, py, size) {
     const g = flagOf(l);
-    g.setAttribute('transform', `translate(${px - (size * 6) / 24},${py - (size * 21) / 24}) scale(${size / 24})`);
+    g.setAttribute('transform', `translate(${px - size / 2},${py - size / 2}) scale(${size / 24})`);
     g.classList.remove('is-hidden');
   }
   // SVG 요소는 hidden 속성이 없어서 클래스로 숨긴다
@@ -162,13 +163,17 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     for (const l of order) {
       const isVisited = visited.has(l.code);
       const textW = l.chars * fs * 0.95;
-      const left = l.x - textW / 2 - (isVisited ? flagSize * 0.6 : 0); // 깃발은 이름 왼쪽
-      const box = [left - gap, l.y - fs * 0.6 - gap, l.x + textW / 2 + gap, l.y + fs * 0.6 + gap];
+      // 다녀온 표시는 이름 오른쪽 위에 배지처럼 (이름 글자에 가리지 않게)
+      const markX = l.x + textW / 2 + flagSize * 0.15;
+      const markY = l.y - fs * 0.6;
+      const right = isVisited ? markX + flagSize / 2 : l.x + textW / 2;
+      const top = isVisited ? Math.min(l.y - fs * 0.6, markY - flagSize / 2) : l.y - fs * 0.6;
+      const box = [l.x - textW / 2 - gap, top - gap, right + gap, l.y + fs * 0.6 + gap];
       const hit = subLabelOn && l.code === selected; // 2차 결과 표시 중엔 그 시 라벨을 숨긴다
       const overlap = hit || placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
       l.el.classList.toggle('is-hidden', overlap);
       if (!overlap) placed.push(box);
-      if (!overlap && isVisited) placeFlag(l, l.x - textW / 2 - flagSize * 0.55, l.y + fs * 0.55, flagSize);
+      if (!overlap && isVisited) placeFlag(l, markX, markY, flagSize);
     }
   }
   new ResizeObserver(updateLabels).observe(svg);

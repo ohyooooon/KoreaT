@@ -96,7 +96,8 @@ body {
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .flag-on { --flag-pole: #78350f; --flag-cloth: #f59e0b; --flag-edge: #b45309; }
 .flag-mark.is-hidden { display: none; }
-.flag-mark use { filter: drop-shadow(0 0.5px 0.5px rgb(255 255 255 / 0.9)); }
+.flag-mark use { filter: drop-shadow(0 0.5px 1px rgb(0 0 0 / 0.35)); }
+.flag-mark .is-planting { transform-origin: 50% 50%; }
 .header-count { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .flag-icon { width: 15px; height: 15px; }
 /* 꽂는 효과: 버튼과 지도 깃발이 같은 애니메이션 */

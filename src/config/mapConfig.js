@@ -47,9 +47,9 @@ export const mapConfig = {
   labelMinZoom: 2,
   // 지역 이름 라벨 글자 크기 (화면 px, 확대해도 같은 크기)
   labelPx: 11,
-  // 다녀온 곳 깃발 크기 (라벨 글자 크기 배수): 확대 화면 / 전체 화면
-  flagScale: 1.5,
-  flagScaleOverview: 1.9,
+  // 다녀온 곳 체크 표시 크기 (라벨 글자 크기 배수): 확대 화면 / 전체 화면
+  flagScale: 1.3,
+  flagScaleOverview: 1.4,
   // 라벨끼리 겹침 판정 여유 (글자 크기 배수)
   labelGap: 0.25,
 };
