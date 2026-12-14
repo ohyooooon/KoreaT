@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f3ee" />
     <title>국내 여행 지도</title>
+    <!-- 제목 글꼴: Song Myung (목판 인쇄체 느낌, OFL). 제목 글자만 받는다 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&amp;text=%EA%B5%AD%EB%82%B4%20%EC%97%AC%ED%96%89%20%EC%A7%80%EB%8F%84&amp;display=swap" />
   </head>
   <body>
     <!-- 깃발 그림: 깃발 버튼, 헤더, 지도 표시가 모두 이 하나를 쓴다. 색은 --flag-* 변수로 -->
@@ -16,11 +20,10 @@
     </svg>
     <header class="app-header">
       <h1>국내 여행 지도</h1>
-      <span class="muted header-count">
-        <span data-role="total"></span> ·
+      <p class="header-count">
         <svg class="flag-icon flag-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#flag" /></svg>
         <span data-role="visited"></span>
-      </span>
+      </p>
     </header>
     <main class="map-wrap">
       <div id="map" class="map"></div>
