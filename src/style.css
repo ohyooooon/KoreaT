@@ -172,7 +172,23 @@ body {
   color: var(--text);
   cursor: pointer;
 }
-.btn-float { position: absolute; right: 12px; bottom: 12px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.12); }
+/* 지도 오른쪽 위 작은 칩 버튼. 보이는 높이는 34px, 누르는 영역은 ::before로 44px */
+.btn-chip {
+  position: relative;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-chip::before { content: ''; position: absolute; inset: -5px 0; }
+.btn-chip:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.btn-float { position: absolute; z-index: 4; right: 12px; top: 8px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
 
 /* 하단 시트: 결과 패널 + 뽑기 바 + 출처를 한 장의 흰 카드로 */
 .sheet {
