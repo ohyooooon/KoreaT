@@ -11,4 +11,6 @@ export const drawConfig = {
   // 연출: 첫 깜빡임 간격과 마지막 간격 (ms). 점점 느려진다.
   shuffleStartIntervalMs: 60,
   shuffleEndIntervalMs: 220,
+  // 2차 뽑기(시 → 읍·면·동) 연출 시간 (ms)
+  subShuffleMs: 1200,
 };

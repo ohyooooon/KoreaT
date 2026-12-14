@@ -3,15 +3,16 @@ import { drawConfig } from '../../config/drawConfig.js';
 import { draw } from '../../core/draw/index.js';
 import { listScopes, SCOPE_ALL } from '../../core/draw/scope.js';
 import { loadSetting, saveSetting } from '../../core/storage/local.js';
+import { loadDongs } from '../../core/map/dongs.js';
 import { playShuffle } from './shuffle.js';
 
 const SCOPE_KEY = 'drawScope';
 
 /**
  * @param {HTMLElement} container #draw-bar
- * @param {{ regions: object[], mapView: object, onResult: (region) => void }} opts
+ * @param {{ regions: object[], mapView: object, onResult: (region) => void, onSubResult?: (region, dong) => void }} opts
  */
-export function createDrawBar(container, { regions, mapView, onResult }) {
+export function createDrawBar(container, { regions, mapView, onResult, onSubResult = () => {} }) {
   const selectEl = container.querySelector('[data-role="scope"]');
   const button = container.querySelector('[data-role="draw"]');
 
@@ -27,7 +28,14 @@ export function createDrawBar(container, { regions, mapView, onResult }) {
   selectEl.addEventListener('change', () => saveSetting(SCOPE_KEY, selectEl.value));
 
   let lastCode = null;
+  let lastSubCode = null;
   let busy = false;
+
+  function setBusy(on) {
+    busy = on;
+    button.disabled = on;
+    selectEl.disabled = on;
+  }
 
   async function run() {
     if (busy) return;
@@ -38,24 +46,45 @@ export function createDrawBar(container, { regions, mapView, onResult }) {
       avoidRepeat: drawConfig.avoidRepeat,
     });
     if (!region) return;
-    busy = true;
-    button.disabled = true;
-    selectEl.disabled = true;
+    setBusy(true);
     mapView.select(null);
     if (selectEl.value === SCOPE_ALL) mapView.resetZoom();
     else mapView.focusMany(candidates.map((r) => r.code));
     try {
-      await playShuffle(mapView, candidates.map((r) => r.code));
+      await playShuffle(mapView.setRegionClass, candidates.map((r) => r.code));
     } finally {
-      busy = false;
-      button.disabled = false;
-      selectEl.disabled = false;
+      setBusy(false);
     }
     lastCode = region.code;
+    lastSubCode = null;
     mapView.select(region.code, { zoomTo: true });
     onResult(region);
   }
 
+  // 2차 뽑기: 뽑힌(또는 고른) 시 안에서 읍·면·동 하나
+  async function runSub(region) {
+    if (busy || !region) return;
+    setBusy(true);
+    try {
+      const dongs = await loadDongs();
+      const { region: dong, candidates } = draw(dongs.itemsOf(region.code), {
+        method: drawConfig.defaultMethod,
+        lastCode: lastSubCode,
+        avoidRepeat: drawConfig.avoidRepeat,
+      });
+      if (!dong) return;
+      mapView.select(region.code, { zoomTo: true });
+      mapView.showSubAreas(dongs.featuresOf(region.code));
+      await playShuffle(mapView.setSubClass, candidates.map((d) => d.code), { durationMs: drawConfig.subShuffleMs });
+      lastSubCode = dong.code;
+      mapView.setSubClass(dong.code, 'is-picked', true);
+      mapView.showSubLabel(dong.code, dong.name);
+      onSubResult(region, dong);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   button.addEventListener('click', run);
-  return { run };
+  return { run, runSub, isBusy: () => busy };
 }

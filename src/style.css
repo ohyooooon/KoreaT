@@ -6,6 +6,8 @@
   --selected: #ff8a3d;
   --flash: #ffd0ab;
   --visited: #8fd19e;
+  --visited-ink: #1f6f43;
+  --star: #f5a524;
   --inactive: #e5e7eb;
   --text: #222;
   --muted: #6b7280;
@@ -40,15 +42,17 @@ body {
   --zoom-k: 1;
 }
 .region {
-  fill: var(--land);
+  fill: var(--fill, var(--land));
   stroke: var(--border);
   /* 확대해도 경계선 굵기 유지 */
   stroke-width: calc(0.6px / var(--zoom-k));
   stroke-linejoin: round;
   cursor: pointer;
 }
-.region.is-visited { fill: var(--visited); }
-.region.is-inactive { fill: var(--inactive); cursor: default; }
+/* 다녀온 곳: 시도 색을 진하게 */
+.region.is-visited { fill: color-mix(in srgb, var(--fill, var(--visited)) 55%, var(--visited-ink)); }
+/* 군(탭·뽑기 대상 아님): 시도 색을 회색에 연하게 섞는다 */
+.region.is-inactive { fill: color-mix(in srgb, var(--fill, var(--inactive)) 25%, var(--inactive)); cursor: default; }
 .region.is-flash {
   fill: var(--flash);
   stroke: var(--selected);
@@ -59,7 +63,40 @@ body {
   stroke-width: calc(1.4px / var(--zoom-k));
 }
 @media (hover: hover) {
-  .region:hover:not(.is-selected):not(.is-inactive) { fill: var(--hover); }
+  .region:hover:not(.is-selected):not(.is-inactive) { fill: color-mix(in srgb, var(--fill, var(--land)) 70%, #fff); }
+}
+
+/* 지역 이름 라벨 (font-size는 확대에 맞춰 JS가 정한다) */
+.label-layer, .sub-layer { pointer-events: none; }
+.region-label {
+  font-weight: 600;
+  fill: #374151;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: var(--halo, 2px);
+  stroke-linejoin: round;
+}
+.region-label.is-hidden { display: none; }
+.label-star { display: none; fill: var(--star); }
+.region-label.is-visited .label-star { display: inline; }
+.region-label.is-visited { fill: var(--visited-ink); }
+.sub-label { font-weight: 800; fill: #7c2d12; }
+
+/* 읍·면·동 (2차 뽑기) */
+.sub-area {
+  fill: rgb(255 255 255 / 0.55);
+  stroke: #c2410c;
+  stroke-width: calc(0.4px / var(--zoom-k));
+  stroke-opacity: 0.6;
+}
+.sub-area.is-flash { fill: var(--flash); }
+.sub-area.is-picked {
+  fill: var(--selected);
+  stroke: #7c2d12;
+  stroke-width: calc(1.4px / var(--zoom-k));
+  stroke-opacity: 1;
 }
 
 .btn {
@@ -77,9 +114,8 @@ body {
 
 .region-panel {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   margin: 0 12px 8px;
   padding: 12px 16px;
   background: #fff;
@@ -87,8 +123,11 @@ body {
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.1);
 }
 .region-panel[hidden] { display: none; }
+.region-panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .region-panel-text { min-width: 0; }
-.region-panel-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.region-panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.region-panel-actions .btn { flex: 1 1 auto; padding: 0 10px; }
+.btn-visit.is-on { background: #fff7e0; border-color: var(--star); color: #92400e; font-weight: 700; }
 .region-panel.is-drawn { box-shadow: 0 0 0 2px var(--selected), 0 2px 10px rgb(0 0 0 / 0.1); }
 .badge {
   display: inline-block;

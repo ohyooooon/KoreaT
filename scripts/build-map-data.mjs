@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mapshaper from 'mapshaper';
 import { TRAVEL_AREAS } from './travelAreas.mjs';
-import { SOURCE_URL, SOURCE_VERSION, SIMPLIFY_PERCENT, QUANTIZATION, SIDO_SHORT, GU_PREFIX, METRO_MODE, METRO_CITY } from './mapDataConfig.mjs';
+import { SOURCE_URL, SOURCE_VERSION, SIMPLIFY_PERCENT, DONG_SIMPLIFY_PERCENT, QUANTIZATION, SIDO_SHORT, GU_PREFIX, METRO_MODE, METRO_CITY } from './mapDataConfig.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawDir = path.join(root, 'scripts/raw');
@@ -39,11 +39,19 @@ export function toRegion({ sgg, sggnm, sido, sidonm }, mode = METRO_MODE) {
   // 전남광주통합특별시(12)의 군은 옛 전라남도 군이므로 합치지 않는다
   if (merge && METRO_CITY[sido] && !(sido === '12' && type === '군')) {
     const c = METRO_CITY[sido];
-    return { code: c.code, name: c.name, label: c.label, type: '시', sido, sidoName: sidonm };
+    return { code: c.code, name: c.name, label: c.label, type: '시', sido, sidoName: sidonm, sidoShort: SIDO_SHORT[sido] };
   }
   const prefix = type === '구' ? (GU_PREFIX[sido] ?? SIDO_SHORT[sido]) : null;
   const label = sido === '36' ? '세종' : prefix ? `${prefix} ${name}` : name;
-  return { code, name, label, type, sido, sidoName: sidonm };
+  return { code, name, label, type, sido, sidoName: sidonm, sidoShort: SIDO_SHORT[sido] };
+}
+
+// 행정동 속성 → 읍·면·동 정보 (2차 뽑기용). region은 이 동이 속한 지역.
+// g: 일반구·자치구 이름 (수원시 장안구, 서울 종로구 등). 없으면 ''.
+export function toDong({ adm_cd2, adm_nm, sggnm }, region) {
+  const m = sggnm.match(CITY_WITH_GU);
+  const g = m ? sggnm.slice(m[1].length) : sggnm !== region.name && region.type === '시' && !region.name.startsWith(sggnm) ? sggnm : '';
+  return { code: adm_cd2, r: region.code, n: adm_nm.split(' ').at(-1), g };
 }
 
 // 'area' 모드: 지역 코드 → 권역 정보
@@ -53,18 +61,32 @@ for (const [name, codes] of TRAVEL_AREAS) for (const c of codes) areaOf.set(c, {
 function toArea(r) {
   const a = areaOf.get(r.code);
   if (!a) throw new Error(`권역에 없는 지역: ${r.code} ${r.label}`);
-  return { code: a.code, name: a.name, label: a.name, type: '권역', sido: r.sido, sidoName: r.sidoName };
+  return { code: a.code, name: a.name, label: a.name, type: '권역', sido: r.sido, sidoName: r.sidoName, sidoShort: r.sidoShort };
 }
 
 async function main() {
   const raw = await loadRaw();
   const regions = new Map();
+  const dongs = [];
   for (const f of raw.features) {
     let r = toRegion(f.properties);
     if (METRO_MODE === 'area') r = toArea(r);
     regions.set(r.code, r);
+    dongs.push({ type: 'Feature', geometry: f.geometry, properties: toDong(f.properties, r) });
     f.properties = { code: r.code };
   }
+
+  // 읍·면·동 경계 + 이름 (앱에서 2차 뽑기 때 늦게 불러온다)
+  const dongCmd = [
+    '-i dongs.json',
+    `-simplify ${DONG_SIMPLIFY_PERCENT} keep-shapes`,
+    '-clean',
+    '-rename-layers dongs',
+    `-o dongs.topo.json format=topojson quantization=${QUANTIZATION}`,
+  ].join(' ');
+  const dongOut = await mapshaper.applyCommands(dongCmd, { 'dongs.json': { type: 'FeatureCollection', features: dongs } });
+  await fs.writeFile(path.join(outDir, 'dongs.topo.json'), dongOut['dongs.topo.json']);
+  console.log(`읍·면·동 ${dongs.length}개, dongs.topo.json ${(dongOut['dongs.topo.json'].length / 1024).toFixed(0)}KB`);
 
   const cmd = [
     '-i input.json',

@@ -1,11 +1,31 @@
 // 지도 SVG 렌더링과 터치·클릭 이벤트만 담당한다.
-import { geoMercator, geoPath } from 'd3-geo';
+import { geoMercator, geoPath, geoArea } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity } from 'd3-zoom';
 import 'd3-transition';
 import { mapConfig } from '../../config/mapConfig.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, className) {
+  const el = document.createElementNS(SVG_NS, tag);
+  if (className) el.setAttribute('class', className);
+  return el;
+}
+
+// 라벨 위치: 섬이 많은 지역도 본토 가운데에 오도록 가장 큰 폴리곤의 중심을 쓴다
+function largestPart(f) {
+  const g = f.geometry;
+  if (g.type !== 'MultiPolygon') return f;
+  let best = null;
+  let bestArea = -1;
+  for (const coordinates of g.coordinates) {
+    const part = { type: 'Feature', geometry: { type: 'Polygon', coordinates } };
+    const a = geoArea(part);
+    if (a > bestArea) [best, bestArea] = [part, a];
+  }
+  return best;
+}
 
 /**
  * @param {HTMLElement} container
@@ -34,6 +54,8 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     el.setAttribute('d', path(f));
     const active = activeCodes.has(code);
     el.setAttribute('class', active ? 'region' : 'region is-inactive');
+    const sido = regionIndex.get(code)?.sido;
+    el.style.setProperty('--fill', mapConfig.sidoColors[sido] ?? mapConfig.defaultFill);
     el.dataset.code = code;
     const title = document.createElementNS(SVG_NS, 'title');
     title.textContent = regionIndex.get(code)?.label ?? code;
@@ -41,7 +63,67 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     layer.appendChild(el);
     pathByCode.set(code, { el, feature: f });
   }
+  // 읍·면·동 층 (2차 뽑기 때만 채운다). 탭은 아래 시 층이 받는다.
+  const subLayer = svgEl('g', 'sub-layer');
+  layer.appendChild(subLayer);
+  const subByCode = new Map();
+
+  // 시 이름 라벨 층. 겹치는 라벨은 확대 정도에 따라 숨긴다.
+  const labelLayer = svgEl('g', 'label-layer');
+  layer.appendChild(labelLayer);
+  const labels = [];
+  for (const { el, feature } of pathByCode.values()) {
+    const code = el.dataset.code;
+    if (!activeCodes.has(code)) continue;
+    const [x, y] = path.centroid(largestPart(feature));
+    if (!Number.isFinite(x)) continue;
+    const text = svgEl('text', 'region-label');
+    text.setAttribute('x', x);
+    text.setAttribute('y', y);
+    const star = svgEl('tspan', 'label-star');
+    star.textContent = '★ ';
+    const name = svgEl('tspan');
+    name.textContent = regionIndex.get(code)?.label ?? code;
+    text.append(star, name);
+    labelLayer.appendChild(text);
+    labels.push({ code, x, y, el: text, chars: name.textContent.length, area: path.area(feature) });
+  }
+  // SVG 요소는 hidden 속성이 없어서 클래스로 숨긴다
+  const subLabel = svgEl('text', 'region-label sub-label is-hidden');
+  let subLabelOn = false;
+  labelLayer.appendChild(subLabel);
+
   container.appendChild(svg);
+
+  let zoomK = 1;
+  let selected = null;
+  const visited = new Set();
+
+  // 화면 1px이 viewBox에서 몇 단위인지 (preserveAspectRatio: meet)
+  function unitsPerPx() {
+    const s = Math.min(svg.clientWidth / width, svg.clientHeight / height);
+    return s > 0 ? 1 / s : 1;
+  }
+
+  // 라벨 크기를 화면 기준으로 맞추고, 겹치는 라벨은 중요도 순으로 숨긴다
+  function updateLabels() {
+    const fs = (mapConfig.labelPx * unitsPerPx()) / zoomK;
+    labelLayer.setAttribute('font-size', fs);
+    labelLayer.style.setProperty('--halo', `${fs * 0.28}px`);
+    const gap = fs * mapConfig.labelGap;
+    const rank = (l) => (l.code === selected ? 2 : 0) + (visited.has(l.code) ? 1 : 0);
+    const order = [...labels].sort((a, b) => rank(b) - rank(a) || b.area - a.area);
+    const placed = [];
+    for (const l of order) {
+      const w = (l.chars + (visited.has(l.code) ? 1.3 : 0)) * fs * 0.95;
+      const box = [l.x - w / 2 - gap, l.y - fs * 0.6 - gap, l.x + w / 2 + gap, l.y + fs * 0.6 + gap];
+      const hit = subLabelOn && l.code === selected; // 2차 결과 표시 중엔 그 시 라벨을 숨긴다
+      const overlap = hit || placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+      l.el.classList.toggle('is-hidden', overlap);
+      if (!overlap) placed.push(box);
+    }
+  }
+  new ResizeObserver(updateLabels).observe(svg);
 
   // 확대·이동 (핀치, 드래그, 휠)
   const zoomBehavior = zoom()
@@ -51,10 +133,10 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     .on('zoom', (event) => {
       layer.setAttribute('transform', event.transform.toString());
       svg.style.setProperty('--zoom-k', event.transform.k);
+      zoomK = event.transform.k;
+      updateLabels();
     });
   const svgSel = select(svg).call(zoomBehavior);
-
-  let selected = null;
 
   function setSelected(code) {
     if (code && !activeCodes.has(code)) code = null;
@@ -63,8 +145,10 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const entry = code ? pathByCode.get(code) : null;
     if (entry) {
       entry.el.classList.add('is-selected');
-      layer.appendChild(entry.el); // 테두리가 이웃에 가려지지 않게 맨 위로
+      layer.insertBefore(entry.el, subLayer); // 테두리가 이웃에 가려지지 않게 시 층 맨 위로
     }
+    clearSubAreas();
+    updateLabels();
     onSelect(code ? regionIndex.get(code) ?? null : null);
   }
 
@@ -93,6 +177,39 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     svgSel.transition().duration(mapConfig.transitionMs).call(zoomBehavior.transform, t);
   }
 
+  // 2차 뽑기: 한 시 안의 읍·면·동 경계를 그린다
+  function showSubAreas(features) {
+    clearSubAreas();
+    for (const f of features) {
+      const el = svgEl('path', 'sub-area');
+      el.setAttribute('d', path(f));
+      subLayer.appendChild(el);
+      subByCode.set(f.properties.code, { el, feature: f });
+    }
+    updateLabels();
+  }
+
+  function clearSubAreas() {
+    subLayer.replaceChildren();
+    subByCode.clear();
+    subLabelOn = false;
+    subLabel.classList.add('is-hidden');
+  }
+
+  // 뽑힌 읍·면·동 하나에 이름을 띄운다 (text는 textContent로만)
+  function showSubLabel(code, text) {
+    const entry = subByCode.get(code);
+    if (!entry) return;
+    const [x, y] = path.centroid(largestPart(entry.feature));
+    subLabel.setAttribute('x', x);
+    subLabel.setAttribute('y', y);
+    subLabel.textContent = text;
+    subLabelOn = true;
+    subLabel.classList.remove('is-hidden');
+    subLayer.appendChild(entry.el);
+    updateLabels();
+  }
+
   svg.addEventListener('click', (e) => {
     const code = e.target.closest?.('.region:not(.is-inactive)')?.dataset.code ?? null;
     setSelected(code === selected ? null : code);
@@ -111,6 +228,20 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     // 방문한 지역 색칠 등에 쓸 클래스 토글
     setRegionClass(code, className, on) {
       pathByCode.get(code)?.el.classList.toggle(className, on);
+    },
+    // 다녀온 곳: 진하게 칠하고 라벨에 별
+    setVisited(code, on) {
+      if (on) visited.add(code);
+      else visited.delete(code);
+      pathByCode.get(code)?.el.classList.toggle('is-visited', on);
+      labels.find((l) => l.code === code)?.el.classList.toggle('is-visited', on);
+      updateLabels();
+    },
+    showSubAreas,
+    clearSubAreas,
+    showSubLabel,
+    setSubClass(code, className, on) {
+      subByCode.get(code)?.el.classList.toggle(className, on);
     },
   };
 }

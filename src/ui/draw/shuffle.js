@@ -5,12 +5,14 @@ import { drawConfig } from '../../config/drawConfig.js';
 const FLASH = 'is-flash';
 
 /**
- * @param {{ setRegionClass: Function }} mapView
+ * @param {(code: string, className: string, on: boolean) => void} setClass 시는 mapView.setRegionClass, 읍·면·동은 mapView.setSubClass
  * @param {string[]} codes 깜빡일 후보 코드
+ * @param {{ durationMs?: number, random?: () => number }} [opts]
  * @returns {Promise<void>} 연출이 끝나면 resolve
  */
-export function playShuffle(mapView, codes, { random = Math.random } = {}) {
-  const { shuffleMs, shuffleStartIntervalMs: a, shuffleEndIntervalMs: b } = drawConfig;
+export function playShuffle(setClass, codes, { durationMs = drawConfig.shuffleMs, random = Math.random } = {}) {
+  const shuffleMs = durationMs;
+  const { shuffleStartIntervalMs: a, shuffleEndIntervalMs: b } = drawConfig;
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (reduced || codes.length < 2 || shuffleMs <= 0) return Promise.resolve();
 
@@ -18,7 +20,7 @@ export function playShuffle(mapView, codes, { random = Math.random } = {}) {
     const start = performance.now();
     let prev = null;
     const step = () => {
-      if (prev) mapView.setRegionClass(prev, FLASH, false);
+      if (prev) setClass(prev, FLASH, false);
       const elapsed = performance.now() - start;
       if (elapsed >= shuffleMs) {
         resolve();
@@ -27,7 +29,7 @@ export function playShuffle(mapView, codes, { random = Math.random } = {}) {
       let next;
       do next = codes[Math.floor(random() * codes.length)];
       while (next === prev);
-      mapView.setRegionClass(next, FLASH, true);
+      setClass(next, FLASH, true);
       prev = next;
       const t = elapsed / shuffleMs;
       setTimeout(step, a + (b - a) * t * t);

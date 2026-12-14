@@ -5,7 +5,7 @@ export const SCOPE_ALL = 'all';
 export function listScopes(regions, { minSize = 1 } = {}) {
   const bySido = new Map();
   for (const r of regions) {
-    const s = bySido.get(r.sido) ?? { id: r.sido, label: r.sidoName, count: 0 };
+    const s = bySido.get(r.sido) ?? { id: r.sido, label: r.sidoShort ?? r.sidoName, count: 0 };
     s.count += 1;
     bySido.set(r.sido, s);
   }

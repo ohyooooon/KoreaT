@@ -5,6 +5,8 @@ export const SOURCE_URL = `https://raw.githubusercontent.com/vuski/admdongkor/ma
 
 // 경계 단순화 비율 (남길 점의 비율). 낮을수록 파일이 작고 경계가 거칠어진다.
 export const SIMPLIFY_PERCENT = '4%';
+// 읍·면·동 경계(2차 뽑기용) 단순화 비율
+export const DONG_SIMPLIFY_PERCENT = '3%';
 // TopoJSON 좌표 양자화 정밀도
 export const QUANTIZATION = 1e5;
 
