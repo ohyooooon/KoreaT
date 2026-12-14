@@ -30,9 +30,12 @@ export const drawConfig = {
   dart: {
     sizePx: 44, // 다트 그림 크기 (화면 px)
     settleMs: 500, // 범위로 확대하는 애니메이션을 기다리는 시간
-    aimMs: 1500, // 조준경이 후보 위를 도는 시간
-    aimStartIntervalMs: 110,
-    aimEndIntervalMs: 330,
+    aimMs: 1900, // 조준경이 후보 위를 도는 시간
+    aimHopNearest: 6, // 다음 경유점을 고를 가까운 후보 수 (클수록 멀리 움직임)
+    aimApproachAt: 0.68, // 이 비율이 지나면 결과로 다가간다
+    aimStiffStart: 90, // 스프링 세기: 처음 (클수록 빠르게 따라감)
+    aimStiffEnd: 22, // 스프링 세기: 끝
+    tremorPx: 2.5, // 손떨림 크기 (px)
     lockMs: 260, // 결과로 조준경이 옮겨 가는 시간
     lockHoldMs: 220, // 고정된 뒤 던지기 전 멈춤
     flyMs: 380,

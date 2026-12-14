@@ -30,6 +30,7 @@ mapView = createMapView(document.querySelector('#map'), {
   onSelect: (region) => {
     panel.show(region, { isVisited: !!region && visits.has(region.code) });
     drawBar?.setRetry(false);
+    mapView?.setDim(false);
   },
 });
 
@@ -40,10 +41,12 @@ drawBar = createDrawBar(document.querySelector('#draw-bar'), {
   onResult: (region) => {
     panel.show(region, { mode: 'drawn', isVisited: visits.has(region.code) });
     drawBar.setRetry(true);
+    mapView.setDim(true);
   },
   onSubResult: (region, dong) => {
     panel.show(region, { mode: 'sub', dong, isVisited: visits.has(region.code) });
     drawBar.setRetry(true);
+    mapView.setDim(true);
   },
 });
 

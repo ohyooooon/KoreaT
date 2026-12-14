@@ -76,6 +76,11 @@ body {
   .region:hover:not(.is-selected):not(.is-inactive) { fill: color-mix(in srgb, var(--fill, var(--land)) 70%, #fff); }
 }
 
+/* 뽑기 결과 강조: 다른 지역은 반투명 */
+.region { transition: opacity 0.35s ease; }
+.map-svg.is-dim .region:not(.is-selected) { opacity: 0.38; }
+.map-svg.is-dim .region-label:not(.sub-label):not(.is-current) { opacity: 0.55; }
+
 /* 지역 이름 라벨 (font-size는 확대에 맞춰 JS가 정한다) */
 .label-layer, .sub-layer { pointer-events: none; }
 .region-label {

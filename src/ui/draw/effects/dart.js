@@ -27,6 +27,66 @@ function moveTo(el, p, ms) {
   el.style.transform = `translate(${p.x}px, ${p.y}px)`;
 }
 
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// 조준 움직임 (requestAnimationFrame). 스프링으로 경유점을 따라가고, 떨림을 더한다.
+function aim({ reticle, codes, point, setClass, targetPt, target, cfg, random }) {
+  const pts = codes.map((code) => ({ code, p: point(code) })).filter((c) => c.p);
+  const near = (pos) => [...pts].sort((a, b) => dist(a.p, pos) - dist(b.p, pos));
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let last = start;
+    let pos = { ...pts[Math.floor(random() * pts.length)].p };
+    let vel = { x: 0, y: 0 };
+    let wp = pickNext(pos);
+    let lit = null;
+    reticle.style.transition = 'none';
+
+    // 지금 위치에서 가까운 후보 몇 개 중 하나 (먼 곳으로 순간 이동하지 않게)
+    function pickNext(from) {
+      const cands = near(from).slice(1, 1 + cfg.aimHopNearest);
+      return { ...(cands[Math.floor(random() * cands.length)] ?? pts[0]).p };
+    }
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / cfg.aimMs);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const approaching = t >= cfg.aimApproachAt;
+      if (approaching) wp = targetPt;
+      // 스프링: 처음엔 빠르게, 갈수록 느리게
+      const k = lerp(cfg.aimStiffStart, cfg.aimStiffEnd, t);
+      const c = 2 * Math.sqrt(k) * 0.9;
+      vel.x += (k * (wp.x - pos.x) - c * vel.x) * dt;
+      vel.y += (k * (wp.y - pos.y) - c * vel.y) * dt;
+      pos.x += vel.x * dt;
+      pos.y += vel.y * dt;
+      if (!approaching && dist(pos, wp) < 6) wp = pickNext(pos);
+      // 손떨림: 갈수록 작아진다
+      const amp = lerp(cfg.tremorPx, cfg.tremorPx * 0.3, t);
+      const ox = amp * (Math.sin(now / 83) + 0.6 * Math.sin(now / 37));
+      const oy = amp * (Math.cos(now / 71) + 0.6 * Math.sin(now / 43));
+      const shown = { x: pos.x + ox, y: pos.y + oy };
+      reticle.style.transform = `translate(${shown.x}px, ${shown.y}px)`;
+      // 조준경 아래 후보 깜빡임
+      const under = approaching && dist(shown, targetPt) < 14 ? target : near(shown)[0].code;
+      if (under !== lit) {
+        if (lit) setClass(lit, FLASH, false);
+        setClass(under, FLASH, true);
+        lit = under;
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        if (lit) setClass(lit, FLASH, false);
+        resolve();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
 /**
  * @param {{ mapView: object, overlay: HTMLElement, setClass: Function, codes: string[], target: string, sub?: boolean, random?: () => number }} args
  * @returns {Promise<void>} 다트가 꽂히고 나면 resolve
@@ -40,26 +100,11 @@ export async function playDart({ mapView, overlay, setClass, codes, target, sub 
   const reticle = div('fx-reticle');
   overlay.appendChild(reticle);
 
-  // 1. 조준: 후보 위를 돌며 점점 느려진다
-  let prev = null;
-  if (codes.length > 1) {
-    const start = performance.now();
-    let elapsed = 0;
-    while (elapsed < cfg.aimMs) {
-      let next;
-      do next = codes[Math.floor(random() * codes.length)];
-      while (next === prev);
-      if (prev) setClass(prev, FLASH, false);
-      setClass(next, FLASH, true);
-      const t = elapsed / cfg.aimMs;
-      const interval = cfg.aimStartIntervalMs + (cfg.aimEndIntervalMs - cfg.aimStartIntervalMs) * t * t;
-      const p = point(next);
-      if (p) moveTo(reticle, p, prev ? interval * 0.85 : 0);
-      prev = next;
-      await wait(interval);
-      elapsed = performance.now() - start;
-    }
-    if (prev) setClass(prev, FLASH, false);
+  // 1. 조준: 손으로 겨누듯 가까운 후보로 옮겨 다니며 떨리고, 점점 느려지다가 결과로 다가간다
+  //    조준경 바로 아래(가장 가까운) 후보가 깜빡인다
+  const targetPt = point(target);
+  if (codes.length > 1 && targetPt) {
+    await aim({ reticle, codes, point, setClass, targetPt, target, cfg, random });
   }
 
   // 2. 고정
@@ -69,7 +114,7 @@ export async function playDart({ mapView, overlay, setClass, codes, target, sub 
     return;
   }
   moveTo(reticle, p, cfg.lockMs);
-  setClass(target, FLASH, true);
+  setClass(target, FLASH, true); // 조준이 끝나면 결과만 깜빡인 채로 고정
   await wait(cfg.lockMs);
   reticle.classList.add('is-locked');
   await wait(cfg.lockHoldMs);

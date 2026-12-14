@@ -139,7 +139,10 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const fs = (mapConfig.labelPx * unitsPerPx()) / zoomK;
     labelLayer.setAttribute('font-size', fs);
     labelLayer.style.setProperty('--halo', `${fs * 0.28}px`);
-    for (const l of labels) l.flag?.classList.add('is-hidden');
+    for (const l of labels) {
+      l.flag?.classList.add('is-hidden');
+      l.el.classList.toggle('is-current', l.code === selected); // 반투명 강조에서 제외
+    }
     // 전체 화면: 이름은 숨기고 다녀온 곳 깃발만 (겹침 검사 없음)
     const overview = zoomK < mapConfig.labelMinZoom;
     labelLayer.classList.toggle('is-overview', overview);
@@ -302,6 +305,10 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     showSubAreas,
     clearSubAreas,
     screenPointOf,
+    // 뽑기 결과 강조: 선택한 지역 말고는 반투명하게
+    setDim(on) {
+      svg.classList.toggle('is-dim', on);
+    },
     // 범위 테두리: 범위 키, 없으면 숨김
     setScopeOutline(scope) {
       const f = scope ? outlines.get(scope) : null;
