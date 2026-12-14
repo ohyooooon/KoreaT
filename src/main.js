@@ -27,6 +27,8 @@ mapView = createMapView(document.querySelector('#map'), {
   regionIndex,
   activeCodes,
   outlines,
+  // 다녀온 곳만 눌러서 열 수 있다 (체크 취소용). 뽑는 중에는 막는다.
+  canTap: (code) => visits.has(code) && !drawBar?.isBusy(),
   onSelect: (region) => {
     panel.show(region, { isVisited: !!region && visits.has(region.code) });
     drawBar?.setRetry(false);

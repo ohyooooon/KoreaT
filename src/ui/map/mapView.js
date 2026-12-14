@@ -29,10 +29,10 @@ function largestPart(f) {
 
 /**
  * @param {HTMLElement} container
- * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, onSelect?: (region|null) => void }} opts
+ * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, onSelect?: (region|null) => void, canTap?: (code: string) => boolean }} opts
  *   outlines: 범위 키(시도 코드 또는 광역시 지역 코드) → 외곽선 Feature (범위 테두리)
  */
-export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), onSelect = () => {} }) {
+export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), onSelect = () => {}, canTap = () => false }) {
   const { width, height, padding } = mapConfig;
   const projection = geoMercator().fitExtent(
     [[padding, padding], [width - padding, height - padding]],
@@ -101,6 +101,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   function flagOf(l) {
     if (!l.flag) {
       const g = svgEl('g', 'flag-mark');
+      g.dataset.code = l.code; // 체크 표시를 눌러도 그 지역이 열린다
       const use = svgEl('use', 'visit-mark');
       use.setAttribute('href', '#visit-mark');
       use.setAttribute('width', 24);
@@ -279,6 +280,13 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
 
   // 지도를 직접 탭해서 고르는 기능은 쓰지 않는다 (2026-12-14 사용자 결정: 지역은 뽑기로만 정한다).
   // 확대, 이동(핀치, 드래그)은 그대로.
+  // 예외: canTap이 허락한 지역(다녀온 곳)은 눌러서 열 수 있다. 잘못 체크한 곳을 취소하려면 열어야 해서 (2026-12-14).
+  // 드래그 뒤의 click은 d3-zoom이 clickDistance로 걸러 준다.
+  svg.addEventListener('click', (event) => {
+    const code = event.target.closest?.('[data-code]')?.dataset.code;
+    if (!code || !activeCodes.has(code) || !canTap(code)) return;
+    setSelected(code);
+  });
 
   return {
     select(code, { zoomTo = false } = {}) {
