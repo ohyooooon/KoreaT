@@ -51,7 +51,7 @@ describe('filterActive', () => {
 });
 
 describe('실제 지도 데이터', () => {
-  it('시·군 활성: 160개 (울릉군 제외, 2026-12-14)', () => {
+  it('시군 활성: 160개 (울릉군 제외, 2026-12-14)', () => {
     const { activeRegions } = loadMapData();
     expect(activeRegions).toHaveLength(160);
     expect(activeRegions.filter((r) => r.type === '시')).toHaveLength(85);
@@ -71,5 +71,13 @@ describe('sidoOutlines', () => {
     expect(outlines.has('11000')).toBe(true);
     expect(outlines.get('51').geometry.type).toBe('MultiPolygon');
     expect(outlines.get('51').geometry.coordinates.length).toBeGreaterThan(0);
+  });
+});
+
+describe('전남과 광주 분리 표시', () => {
+  it('전남 시군은 전라남도, 광주는 광주광역시', () => {
+    const { regionIndex } = loadMapData();
+    expect(regionIndex.get('12110')).toMatchObject({ sidoName: '전라남도', sidoShort: '전남' });
+    expect(regionIndex.get('12200')).toMatchObject({ sidoName: '광주광역시', sidoShort: '광주', label: '광주' });
   });
 });

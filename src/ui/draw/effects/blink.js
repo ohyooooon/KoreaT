@@ -5,7 +5,7 @@ import { drawConfig } from '../../../config/drawConfig.js';
 const FLASH = 'is-flash';
 
 /**
- * @param {(code: string, className: string, on: boolean) => void} setClass 시는 mapView.setRegionClass, 읍·면·동은 mapView.setSubClass
+ * @param {(code: string, className: string, on: boolean) => void} setClass 시는 mapView.setRegionClass, 읍면동은 mapView.setSubClass
  * @param {string[]} codes 깜빡일 후보 코드
  * @param {{ durationMs?: number, random?: () => number }} [opts]
  * @returns {Promise<void>} 연출이 끝나면 resolve

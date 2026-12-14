@@ -1,10 +1,10 @@
 // 선택한 지역 정보 패널. 텍스트는 textContent로만 넣는다.
 // mode
 //  'select': 지도에서 탭해서 고름
-//  'drawn' : 시·군 뽑기 결과 → '뽑기 결과' 표시
-//  'sub'   : 읍·면·동 2차 뽑기 결과 → 제목이 읍·면·동 이름
+//  'drawn' : 시군 뽑기 결과 → '뽑기 결과' 표시
+//  'sub'   : 읍면동 2차 뽑기 결과 → 제목이 읍면동 이름
 // 다른 지역 다시 뽑기는 바로 아래 뽑기 바의 버튼이 맡는다 (같은 일을 하는 버튼을 두 개 두지 않음).
-const BADGE = { select: '', drawn: '뽑기 결과', sub: '읍·면·동 뽑기 결과' };
+const BADGE = { select: '', drawn: '뽑기 결과', sub: '읍면동 뽑기 결과' };
 
 export function createRegionPanel(container, { onClose = () => {}, onSubDraw = () => {}, onToggleVisit = () => {} } = {}) {
   container.hidden = true;
@@ -45,16 +45,18 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
       }
       current = region;
       visited = isVisited;
+      // 부제는 주소처럼 위 단위부터: '강원특별자치도', '서울특별시 송파구', '경기도 수원시 장안구'
       if (mode === 'sub' && dong) {
         title.textContent = dong.name;
-        sub.textContent = `${region.label}${dong.gu ? ` ${dong.gu}` : ''} · ${region.sidoName}`;
+        const gu = dong.gu ? ` ${dong.gu}` : '';
+        sub.textContent = region.metro ? `${region.sidoName}${gu}` : `${region.sidoName} ${region.label}${gu}`;
       } else {
         title.textContent = region.label;
-        sub.textContent = `${region.sidoName} · ${region.type}`;
+        sub.textContent = region.sidoName;
       }
       badge.textContent = BADGE[mode];
       badge.hidden = !BADGE[mode];
-      subDrawText.textContent = mode === 'sub' ? `${region.label} 안에서 다시 뽑기` : '읍·면·동까지 뽑기';
+      subDrawText.textContent = mode === 'sub' ? `${region.label} 안에서 다시 뽑기` : '읍면동까지 뽑기';
       container.classList.toggle('is-drawn', mode !== 'select');
       renderVisit();
       container.hidden = false;

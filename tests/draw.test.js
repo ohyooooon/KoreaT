@@ -76,7 +76,7 @@ describe('범위 순서', () => {
   });
 });
 
-describe('특별·광역시 범위', () => {
+describe('특별시와 광역시 범위', () => {
   it('실제 데이터: 광역시는 하나씩 따로, 도 범위에서는 빠진다', () => {
     const { activeRegions } = loadMapData();
     const scopes = listScopes(activeRegions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
@@ -100,7 +100,7 @@ describe('안 간 곳 우선 (weighted)', async () => {
   it('무게가 모두 0이면 균등', () => {
     expect(weighted.pick(RS, { weightOf: () => 0, random: () => 0.5 }).code).toBe('b');
   });
-  it('다녀온 곳·최근 뽑힌 곳은 무게가 줄어든다', () => {
+  it('다녀온 곳, 최근 뽑힌 곳은 무게가 줄어든다', () => {
     const w = preferUnseen({ visited: new Set(['a']), recent: ['b'], weights: { visited: 0.2, recent: 0.1 } });
     expect([w({ code: 'a' }), w({ code: 'b' }), w({ code: 'c' })]).toEqual([0.2, 0.1, 1]);
   });

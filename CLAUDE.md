@@ -10,7 +10,7 @@
 ## 기술 스택
 - Vite + Vanilla JS (ES Modules). 프레임워크를 도입해야 할 것 같으면 먼저 사용자에게 묻는다.
 - 지도: TopoJSON + d3-geo로 SVG 렌더링 (타일 지도 사용 안 함)
-- 백엔드: Supabase (Auth: 카카오·구글 OAuth, Postgres + RLS, Storage)
+- 백엔드: Supabase (Auth: 카카오, 구글 OAuth, Postgres + RLS, Storage)
 - 테스트: Vitest
 - 배포: 정적 호스팅 (Vercel / Netlify / Cloudflare Pages 중 미정)
 
@@ -27,7 +27,7 @@ npx supabase db push # supabase/migrations 적용
 ## 폴더 구조
 ```
 src/
-  config/        # appConfig.js, drawConfig.js — 수치·제한값
+  config/        # appConfig.js, drawConfig.js — 수치, 제한값
   data/          # regions.json, korea.topo.json — 행정구역
   core/
     auth/        # 세션, 로그인 가드
@@ -58,8 +58,10 @@ TODO.md               # 진행 상황
 - 사용자 입력을 화면에 넣을 때 `innerHTML`을 쓰지 않는다. `textContent`나 이스케이프를 거친다.
 
 ## 디자인 규칙
-- 빨강·파랑 계열 색은 쓰지 않는다 (정치적 연상 방지, 2026-12-14). 이모지도 빨강·파랑이 들어간 것은 피한다. 예외: 다트 그림은 원래 모양 그대로 둔다.
+- 빨강, 파랑 계열 색은 쓰지 않는다 (정치적 연상 방지, 2026-12-14). 이모지도 빨강, 파랑이 들어간 것은 피한다. 예외: 다트 그림은 원래 모양 그대로 둔다.
 - 사용자가 정한 그림(다트 등)은 묻지 않고 바꾸지 않는다.
+- 화면 문구와 문서에 가운뎃점(·)을 쓰지 않는다. '읍면동', '시군'처럼 붙여 쓰거나 쉼표, 띄어쓰기로 쓴다 (2026-12-14).
+- 전남과 광주는 묶지 않고 따로 보인다.
 
 ## 작업 방식
 1. 코드를 쓰기 전에 무엇을 바꿀지 1~2줄로 요약한다.

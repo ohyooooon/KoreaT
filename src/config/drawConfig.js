@@ -7,11 +7,11 @@ export const drawConfig = {
     visited: 0.15, // 깃발 꽂은(다녀온) 곳
     recent: 0.1, // 최근에 뽑힌 곳
   },
-  // 최근에 뽑힌 곳으로 기억할 개수 (시·군 / 읍·면·동). 화면을 열어 둔 동안만 기억한다.
+  // 최근에 뽑힌 곳으로 기억할 개수 (시군 / 읍면동). 화면을 열어 둔 동안만 기억한다.
   recentSize: 12,
   subRecentSize: 8,
   // 범위 필터: 지역이 이 개수 미만인 범위는 목록에서 뺀다.
-  // 1: 서울처럼 한 칸뿐인 광역시도 넣는다 (그 범위로 뽑으면 바로 읍·면·동 뽑기)
+  // 1: 서울처럼 한 칸뿐인 광역시도 넣는다 (그 범위로 뽑으면 바로 읍면동 뽑기)
   minScopeSize: 1,
   // 범위 목록 순서 (도는 시도 코드, 광역시는 지역 코드, 북→남). 없는 코드는 뒤에 코드 순으로.
   scopeOrder: [
@@ -25,11 +25,11 @@ export const drawConfig = {
   // 연출: 첫 깜빡임 간격과 마지막 간격 (ms). 점점 느려진다.
   shuffleStartIntervalMs: 60,
   shuffleEndIntervalMs: 220,
-  // 2차 뽑기(시 → 읍·면·동) 연출 시간 (ms)
+  // 2차 뽑기(시 → 읍면동) 연출 시간 (ms)
   subShuffleMs: 1200,
-  // 2차 뽑기 확대: 시·군을 화면에 꽉 차게 (fill = 화면에서 차지할 비율)
+  // 2차 뽑기 확대: 시군을 화면에 꽉 차게 (fill = 화면에서 차지할 비율)
   subFocus: { maxZoom: 30, fill: 0.94 },
-  // 2차 뽑기 결과: 뽑힌 읍·면·동으로 한 번 더 확대 (주변이 조금 보이게)
+  // 2차 뽑기 결과: 뽑힌 읍면동으로 한 번 더 확대 (주변이 조금 보이게)
   subResultFocus: { maxZoom: 40, fill: 0.45 },
   // 연출 종류 (ui/draw/effects의 키): 'dart' | 'blink'
   effect: 'dart',

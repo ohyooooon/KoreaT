@@ -17,8 +17,8 @@
    "label": "목포시",
    "type": "시",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12130",
@@ -26,8 +26,8 @@
    "label": "여수시",
    "type": "시",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12150",
@@ -35,8 +35,8 @@
    "label": "순천시",
    "type": "시",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12170",
@@ -44,8 +44,8 @@
    "label": "나주시",
    "type": "시",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12190",
@@ -53,8 +53,8 @@
    "label": "광양시",
    "type": "시",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12200",
@@ -62,8 +62,8 @@
    "label": "광주",
    "type": "시",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주",
+   "sidoName": "광주광역시",
+   "sidoShort": "광주",
    "metro": true
   },
   {
@@ -72,8 +72,8 @@
    "label": "담양군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12720",
@@ -81,8 +81,8 @@
    "label": "곡성군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12730",
@@ -90,8 +90,8 @@
    "label": "구례군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12740",
@@ -99,8 +99,8 @@
    "label": "고흥군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12750",
@@ -108,8 +108,8 @@
    "label": "보성군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12760",
@@ -117,8 +117,8 @@
    "label": "화순군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12770",
@@ -126,8 +126,8 @@
    "label": "장흥군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12780",
@@ -135,8 +135,8 @@
    "label": "강진군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12790",
@@ -144,8 +144,8 @@
    "label": "해남군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12800",
@@ -153,8 +153,8 @@
    "label": "영암군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12810",
@@ -162,8 +162,8 @@
    "label": "무안군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12820",
@@ -171,8 +171,8 @@
    "label": "함평군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12830",
@@ -180,8 +180,8 @@
    "label": "영광군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12840",
@@ -189,8 +189,8 @@
    "label": "장성군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12850",
@@ -198,8 +198,8 @@
    "label": "완도군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12860",
@@ -207,8 +207,8 @@
    "label": "진도군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "12870",
@@ -216,8 +216,8 @@
    "label": "신안군",
    "type": "군",
    "sido": "12",
-   "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoName": "전라남도",
+   "sidoShort": "전남"
   },
   {
    "code": "26000",

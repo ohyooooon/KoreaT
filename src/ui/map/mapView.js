@@ -1,4 +1,4 @@
-// 지도 SVG 렌더링과 터치·클릭 이벤트만 담당한다.
+// 지도 SVG 렌더링과 터치, 클릭 이벤트만 담당한다.
 import { geoMercator, geoPath, geoArea } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity } from 'd3-zoom';
@@ -64,7 +64,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     layer.appendChild(el);
     pathByCode.set(code, { el, feature: f });
   }
-  // 읍·면·동 층 (2차 뽑기 때만 채운다). 탭은 아래 시 층이 받는다.
+  // 읍면동 층 (2차 뽑기 때만 채운다). 탭은 아래 시 층이 받는다.
   const subLayer = svgEl('g', 'sub-layer');
   layer.appendChild(subLayer);
   const subByCode = new Map();
@@ -93,7 +93,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     labels.push({ code, x, y, el: text, flag: null, chars: name.textContent.length, area: path.area(feature) });
   }
 
-  // 다녀온 곳 깃발: 페이지에 하나 있는 <symbol id="flag">를 버튼·헤더와 같이 쓴다.
+  // 다녀온 곳 깃발: 페이지에 하나 있는 <symbol id="flag">를 버튼, 헤더와 같이 쓴다.
   // 바깥 g는 위치(transform 속성), 안쪽 use는 꽂는 효과(CSS 애니메이션)를 맡는다.
   const flagLayer = svgEl('g', 'flag-layer');
   labelLayer.appendChild(flagLayer);
@@ -173,7 +173,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   }
   new ResizeObserver(updateLabels).observe(svg);
 
-  // 확대·이동 (핀치, 드래그, 휠)
+  // 확대, 이동 (핀치, 드래그, 휠)
   const zoomBehavior = zoom()
     .scaleExtent([mapConfig.minZoom, mapConfig.maxZoom])
     .translateExtent([[0, 0], [width, height]])
@@ -206,7 +206,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   }
 
   // 여러 지역을 감싸는 범위로 확대 (뽑기 범위 보여 주기 등)
-  // opts.maxZoom: 확대 상한, opts.fill: 화면에서 차지할 비율, opts.sub: 읍·면·동 코드면 true
+  // opts.maxZoom: 확대 상한, opts.fill: 화면에서 차지할 비율, opts.sub: 읍면동 코드면 true
   function focusMany(codes, { maxZoom = mapConfig.focusMaxZoom, fill = 0.8, sub = false } = {}) {
     const entries = codes.map((c) => (sub ? subByCode : pathByCode).get(c)).filter(Boolean);
     if (!entries.length) return;
@@ -224,9 +224,11 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     svgSel.transition().duration(mapConfig.transitionMs).call(zoomBehavior.transform, t);
   }
 
-  // 2차 뽑기: 한 시 안의 읍·면·동 경계를 그린다
+  // 2차 뽑기: 한 시 안의 읍면동 경계를 그린다
   function showSubAreas(features) {
     clearSubAreas();
+    // 시군 바탕을 동네 바탕과 같은 색으로 (경계 단순화 차이로 생기는 틈이 튀지 않게)
+    if (selected) pathByCode.get(selected)?.el.classList.add('has-sub');
     for (const f of features) {
       const el = svgEl('path', 'sub-area');
       el.setAttribute('d', path(f));
@@ -237,13 +239,14 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   }
 
   function clearSubAreas() {
+    for (const { el } of pathByCode.values()) el.classList.remove('has-sub');
     subLayer.replaceChildren();
     subByCode.clear();
     subLabelOn = false;
     subLabel.classList.add('is-hidden');
   }
 
-  // 뽑힌 읍·면·동 하나에 이름을 띄운다 (text는 textContent로만)
+  // 뽑힌 읍면동 하나에 이름을 띄운다 (text는 textContent로만)
   function showSubLabel(code, text) {
     const entry = subByCode.get(code);
     if (!entry) return;
@@ -257,7 +260,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     updateLabels();
   }
 
-  // 지역(또는 읍·면·동) 라벨 위치의 화면 좌표 (지도 컨테이너 기준 px). 연출용.
+  // 지역(또는 읍면동) 라벨 위치의 화면 좌표 (지도 컨테이너 기준 px). 연출용.
   function screenPointOf(code, { sub = false } = {}) {
     const entry = sub ? subByCode.get(code) : pathByCode.get(code);
     if (!entry) return null;
@@ -270,7 +273,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   }
 
   // 지도를 직접 탭해서 고르는 기능은 쓰지 않는다 (2026-12-14 사용자 결정: 지역은 뽑기로만 정한다).
-  // 확대·이동(핀치, 드래그)은 그대로.
+  // 확대, 이동(핀치, 드래그)은 그대로.
 
   return {
     select(code, { zoomTo = false } = {}) {

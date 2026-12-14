@@ -25,13 +25,13 @@ export function checkConsistency(features, regionIndex) {
   };
 }
 
-// 활성 유형에 속한 지역만 (탭·뽑기 대상)
+// 활성 유형에 속한 지역만 (탭, 뽑기 대상)
 export function filterActive(regions, activeTypes) {
   const set = new Set(activeTypes);
   return regions.filter((r) => set.has(r.type));
 }
 
-// 뽑기 범위 키: 특별·광역시(세종 포함)는 도시마다 따로 (지역 코드 5자리), 나머지는 시도 코드 2자리
+// 뽑기 범위 키: 특별시와 광역시(세종 포함)는 도시마다 따로 (지역 코드 5자리), 나머지는 시도 코드 2자리
 // (2026-12-14 사용자 결정: 서울, 인천, 대전… 각각 하나의 범위)
 export function scopeKeyOf(region) {
   return region.metro ? region.code : region.sido;

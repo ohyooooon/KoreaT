@@ -18,7 +18,7 @@ export const weighted = {
   },
 };
 
-// 안 간 곳·최근에 안 뽑힌 곳을 우선하는 무게 함수
+// 안 간 곳, 최근에 안 뽑힌 곳을 우선하는 무게 함수
 // visited: 다녀온 코드 Set, recent: 최근 뽑힌 코드 배열 (최신이 뒤)
 // weights: { visited, recent } — 다녀온 곳, 최근 뽑힌 곳에 곱하는 배수 (0~1)
 export function preferUnseen({ visited = new Set(), recent = [], weights }) {

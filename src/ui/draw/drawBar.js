@@ -21,7 +21,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
   const buttonText = container.querySelector('[data-role="draw-text"]');
 
   const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
-  // 도 / 특별·광역시 묶음 제목(optgroup) 아래에 넣는다
+  // 도 / 특별시와 광역시 묶음 제목(optgroup) 아래에 넣는다
   const groups = new Map();
   for (const s of scopes) {
     let parent = selectEl;
@@ -53,7 +53,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
   let lastSubCode = null;
   // 최근 뽑힌 곳 (중복 줄이기). 뽑기 이력은 사용자 데이터라 저장하지 않고 메모리에만 둔다.
   let recent = [];
-  const subRecent = new Map(); // 시·군 코드 → 최근 뽑힌 읍·면·동
+  const subRecent = new Map(); // 시군 코드 → 최근 뽑힌 읍면동
   let busy = false;
 
   function setBusy(on) {
@@ -72,7 +72,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
       weightOf: preferUnseen({ visited: getVisited(), recent, weights: drawConfig.weights }),
     });
     if (!region) return;
-    // 서울처럼 한 칸뿐인 범위: 같은 곳만 나오므로 바로 읍·면·동 뽑기
+    // 서울처럼 한 칸뿐인 범위: 같은 곳만 나오므로 바로 읍면동 뽑기
     if (pool.length === 1) {
       lastCode = region.code;
       onResult(region);
@@ -102,7 +102,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
     onResult(region);
   }
 
-  // 2차 뽑기: 뽑힌(또는 고른) 시 안에서 읍·면·동 하나
+  // 2차 뽑기: 뽑힌(또는 고른) 시 안에서 읍면동 하나
   async function runSub(region) {
     if (busy || !region) return;
     setBusy(true);
@@ -117,7 +117,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
       if (!dong) return;
       mapView.select(region.code);
       mapView.showSubAreas(dongs.featuresOf(region.code));
-      mapView.focus(region.code, drawConfig.subFocus); // 시·군을 화면에 꽉 차게
+      mapView.focus(region.code, drawConfig.subFocus); // 시군을 화면에 꽉 차게
       await getEffect(drawConfig.subEffect)({
         mapView,
         overlay,

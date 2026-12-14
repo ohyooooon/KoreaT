@@ -1,5 +1,5 @@
 // 방문 체크.
-// 임시: 3·4단계(Supabase 로그인·방문 저장) 전까지 이 브라우저의 localStorage에만 저장한다.
+// 임시: 3, 4단계(Supabase 로그인, 방문 저장) 전까지 이 브라우저의 localStorage에만 저장한다.
 // 4단계에서 같은 함수 이름으로 Supabase 호출로 바꾼다 (ui는 그대로).
 const TEMP_KEY = 'koreat:visits:temp';
 
