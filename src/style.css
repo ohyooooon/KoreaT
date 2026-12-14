@@ -550,3 +550,58 @@ body {
 .review-form-foot .fine-print { text-align: left; }
 .review-counter { flex: none; font-size: 0.78rem; color: var(--muted); }
 .btn-confirm-ok { flex: 1; min-height: 48px; font-weight: 700; }
+
+/* 후기 사진 (6단계) */
+.photo-field { display: flex; flex-direction: column; gap: 8px; }
+.photo-field-head { display: flex; align-items: baseline; justify-content: space-between; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photo-grid:empty { display: none; }
+.photo-tile { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #f3f1ec; }
+.photo-tile.is-pending { display: grid; place-items: center; font-size: 0.78rem; color: var(--muted); animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 0.55; } to { opacity: 1; } }
+.photo-main { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.photo-main img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-main:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.photo-badge {
+  position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px;
+  background: rgb(17 24 39 / 0.72); color: #fff; font-size: 0.72rem; font-weight: 700;
+}
+/* 빼기 버튼: 보이는 원은 작게, 누르는 영역은 44px */
+.photo-remove {
+  position: absolute; top: 0; right: 0; width: var(--touch); height: var(--touch);
+  display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff; font-size: 0.8rem; cursor: pointer;
+}
+.photo-remove::before {
+  content: ''; position: absolute; inset: 8px; border-radius: 50%; background: rgb(17 24 39 / 0.6); z-index: -1;
+}
+.photo-remove { z-index: 0; }
+.btn-photo-add { min-height: var(--touch); }
+.btn-photo-add[hidden] { display: none; }
+.photo-help { text-align: left; margin: 0; word-break: keep-all; }
+
+.review-photos { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.review-photo { flex: none; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #f3f1ec; cursor: zoom-in; }
+.review-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.review-photo:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.photo-viewer {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: #0b0b0b; color: #fff;
+}
+.photo-viewer[open] { display: flex; flex-direction: column; }
+.photo-viewer::backdrop { background: rgb(0 0 0 / 0.6); }
+.viewer-track {
+  flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain;
+}
+.viewer-slide { flex: none; width: 100%; height: 100%; display: grid; place-items: center; scroll-snap-align: center; padding: 12px; }
+.viewer-slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+.viewer-bar { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); }
+.viewer-nav {
+  width: var(--touch); height: var(--touch); border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.viewer-nav:disabled { opacity: 0.3; cursor: default; }
+.viewer-counter { min-width: 48px; text-align: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.viewer-close {
+  position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: var(--touch); height: var(--touch);
+  border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 1rem; cursor: pointer;
+}

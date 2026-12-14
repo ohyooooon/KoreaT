@@ -134,10 +134,31 @@
           <p id="review-help" class="fine-print">연락처나 주소 같은 개인정보는 적지 말아 주세요</p>
           <span data-role="counter" class="review-counter" aria-live="polite"></span>
         </div>
+        <!-- 사진 (6단계): 고르면 바로 줄여서 미리 보여 줌 -->
+        <div data-role="photos" class="photo-field">
+          <div class="photo-field-head">
+            <span class="field-label">사진</span>
+            <span data-role="photo-count" class="review-counter"></span>
+          </div>
+          <div data-role="photo-grid" class="photo-grid"></div>
+          <button data-role="photo-add" class="btn btn-outline btn-photo-add" type="button">사진 추가</button>
+          <input data-role="photo-input" type="file" accept="image/*" multiple hidden />
+          <p class="fine-print photo-help">첫 사진이 대표 사진이에요. 다른 사진을 누르면 대표로 바뀌어요. 촬영 위치 같은 정보는 지우고 올려요</p>
+        </div>
         <p id="review-error" data-role="error" class="form-error" role="alert" hidden></p>
         <button data-role="submit" class="btn btn-primary btn-block" type="submit">올리기</button>
       </form>
       <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 사진 크게 보기 (옆으로 넘김) -->
+    <dialog id="photo-viewer" class="photo-viewer" aria-label="사진 크게 보기">
+      <div data-role="track" class="viewer-track"></div>
+      <div class="viewer-bar">
+        <button data-role="prev" class="viewer-nav" type="button" aria-label="이전 사진">‹</button>
+        <span data-role="counter" class="viewer-counter" aria-live="polite"></span>
+        <button data-role="next" class="viewer-nav" type="button" aria-label="다음 사진">›</button>
+      </div>
+      <form method="dialog"><button class="viewer-close" value="close" aria-label="닫기">✕</button></form>
     </dialog>
     <!-- 확인 시트 (지우기 등) -->
     <dialog id="confirm-sheet" class="bottom-sheet" aria-labelledby="confirm-message">

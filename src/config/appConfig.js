@@ -28,4 +28,18 @@ export const appConfig = {
     // 방문 날짜로 고를 수 있는 가장 이른 날
     minVisitDate: '1950-01-01',
   },
+  // 후기 사진 (6단계). DB 마이그레이션 20261214040000_review_photos.sql의 상한과 같게
+  photo: {
+    maxCount: 5, // 후기 하나에 붙일 수 있는 장수
+    maxEdge: 1600, // 원본을 줄일 긴 변(px)
+    thumbEdge: 480, // 목록용 썸네일 긴 변(px)
+    maxBytes: 2 * 1024 * 1024, // 장당 상한 (Storage 버킷 file_size_limit과 같게)
+    // 이 순서로 품질을 낮춰 가며 상한 안에 들 때까지 인코딩
+    qualities: [0.82, 0.7, 0.55],
+    // 먼저 시도할 형식. 브라우저가 못 만들면 다음 형식으로 (Safari는 WebP 인코딩 미지원)
+    types: ['image/webp', 'image/jpeg'],
+    bucket: 'review-photos',
+    // 한 번에 동시에 올리는 파일 수
+    uploadConcurrency: 2,
+  },
 };

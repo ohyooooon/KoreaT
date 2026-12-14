@@ -2,6 +2,7 @@
 // 로그인 서버 설정이 없을 때(claude.ai 미리보기)는 메모리에만 둔다: 새로고침하면 사라진다 (저장소 규칙 5를 지키려고 localStorage에 넣지 않음).
 import { supabase } from './client.js';
 import { getUser } from '../auth/session.js';
+import { PHOTO_COLUMNS, toPhotos, previewPhotoRows, removePhotoFiles } from './photos.js';
 
 export class RateLimitError extends Error {
   constructor() {
@@ -10,7 +11,7 @@ export class RateLimitError extends Error {
   }
 }
 
-const COLUMNS = 'id, region_code, dong_code, visited_on, content, created_at, updated_at, author_id, author:profiles(nickname)';
+const COLUMNS = `id, region_code, dong_code, visited_on, content, created_at, updated_at, author_id, author:profiles(nickname), photos:review_photos(${PHOTO_COLUMNS})`;
 
 // DB 행 → 앱 항목
 function toReview(row) {
@@ -24,6 +25,8 @@ function toReview(row) {
     edited: row.updated_at !== row.created_at,
     authorId: row.author_id,
     nickname: row.author?.nickname ?? '알 수 없음',
+    // 사진 (6단계). 미리보기는 메모리 저장소에서
+    photos: toPhotos(supabase ? row.photos : previewPhotoRows(row.id)),
   };
 }
 
@@ -106,11 +109,14 @@ export async function updateReview(id, { dongCode = null, visitedOn, content }) 
   return toReview(data);
 }
 
-export async function deleteReview(id) {
+// photos: 이 후기의 사진. 글을 지우면 사진 행은 같이 지워지고, Storage 파일은 여기서 지운다
+export async function deleteReview(id, photos = []) {
   if (!supabase) {
     memory.rows = memory.rows.filter((r) => r.id !== id);
+    await removePhotoFiles(photos);
     return;
   }
   const { error } = await supabase.from('reviews').delete().eq('id', id);
   if (error) throw error;
+  await removePhotoFiles(photos);
 }

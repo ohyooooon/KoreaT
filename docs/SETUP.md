@@ -14,6 +14,7 @@
    - `20261214010000_visits_draws.sql` (다녀온 곳, 뽑기 이력)
    - `20261214020000_draws_gu_code.sql` (광역시 구 뽑기 이력)
    - `20261214030000_reviews.sql` (후기)
+   - `20261214040000_review_photos.sql` (후기 사진, Storage 버킷 `review-photos`와 업로드 권한까지 만든다)
    (CLI를 쓰면 `npx supabase link --project-ref <ref>` 뒤 `npx supabase db push`)
 4. Authentication → URL Configuration
    - Site URL: `https://<도메인>`

@@ -1,7 +1,11 @@
 // 후기 목록, 쓰기(고치기), 지우기 확인 시트 (<dialog>). 렌더링과 이벤트만.
 // 서버 호출은 core/api/reviews.js. 사용자 글은 textContent로만 넣는다 (innerHTML 금지).
 import { appConfig } from '../../config/appConfig.js';
-import { listReviews, createReview, updateReview, deleteReview, isMine, isPreviewStore, RateLimitError } from '../../core/api/reviews.js';
+import { listReviews, deleteReview, isMine, isPreviewStore, RateLimitError } from '../../core/api/reviews.js';
+import { PhotoUploadError, PhotoMetadataError } from '../../core/api/photos.js';
+import { saveReview } from '../../core/review/save.js';
+import { createPhotoPicker } from './photoPicker.js';
+import { createPhotoViewer } from './photoViewer.js';
 import { validateReview, formatVisitDate, todayISO } from '../../core/review/review.js';
 
 const ERROR = {
@@ -11,6 +15,9 @@ const ERROR = {
   invalid: () => '방문 날짜를 골라 주세요',
   rate: () => `조금 뒤에 다시 올려 주세요 (${appConfig.review.rateLimitSeconds}초에 한 번)`,
   failed: () => '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요',
+  busy: () => '사진을 줄이는 중이에요. 잠시만 기다려 주세요',
+  photo: () => '사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요',
+  metadata: () => '사진에서 위치 정보를 지우지 못해 올리지 않았어요. 다른 사진으로 해 주세요',
 };
 
 function el(tag, className, text) {
@@ -39,6 +46,8 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
     });
   }
 
+  const viewer = createPhotoViewer();
+
   // ---- 목록 ----
   const listEl = $(listDlg, 'list');
   const moreBtn = $(listDlg, 'more');
@@ -66,6 +75,7 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
         place.hidden = !name;
       });
     }
+    if (review.photos.length) card.append(renderPhotoStrip(review.photos));
     card.append(el('p', 'review-content', review.content));
     if (review.edited) card.append(el('p', 'review-edited', '고친 글'));
     if (isMine(review)) {
@@ -78,7 +88,7 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
       del.addEventListener('click', async () => {
         if (!(await confirm('이 후기를 지울까요?', '지우기'))) return;
         try {
-          await deleteReview(review.id);
+          await deleteReview(review.id, review.photos);
           card.remove();
           if (!listEl.children.length) emptyEl.hidden = false;
           onChanged(review.regionCode, 'deleted');
@@ -91,6 +101,25 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
       card.append(actions);
     }
     return card;
+  }
+
+  // 썸네일 줄: 누르면 크게 보기
+  function renderPhotoStrip(photos) {
+    const strip = el('div', 'review-photos');
+    photos.forEach((photo, i) => {
+      const btn = el('button', 'review-photo');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `사진 ${i + 1} 크게 보기`);
+      const img = el('img');
+      img.src = photo.thumbUrl;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      btn.appendChild(img);
+      btn.addEventListener('click', () => viewer.open(photos, i));
+      strip.appendChild(btn);
+    });
+    return strip;
   }
 
   async function loadPage(p) {
@@ -130,6 +159,7 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
   const errorEl = $(formDlg, 'error');
   const submit = $(formDlg, 'submit');
   let formCtx = null; // { region, review?, dongCode }
+  const picker = createPhotoPicker($(formDlg, 'photos'), { showToast });
 
   textArea.maxLength = appConfig.review.contentMax;
   dateInput.min = appConfig.review.minVisitDate;
@@ -160,6 +190,7 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
     dateInput.value = review?.visitedOn ?? todayISO();
     textArea.value = review?.content ?? '';
     updateCounter();
+    picker.reset(review?.photos ?? []);
     showError(null);
     placeRow.hidden = !formCtx.dongCode;
     placeText.textContent = '';
@@ -175,19 +206,27 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
       (v.field === 'content' ? textArea : dateInput).focus();
       return;
     }
+    if (picker.isBusy()) {
+      showError('busy');
+      return;
+    }
     submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
     try {
       const data = { ...v.value, dongCode: formCtx.dongCode };
-      if (formCtx.review) await updateReview(formCtx.review.id, data);
-      else await createReview({ ...data, regionCode: formCtx.region.code });
+      await saveReview({ review: formCtx.review, regionCode: formCtx.region.code, data, photos: picker.value() });
       formDlg.close('saved');
       showToast(formCtx.review ? '후기를 고쳤어요' : '후기를 올렸어요');
       onChanged(formCtx.region.code, formCtx.review ? 'updated' : 'created');
       openList(formCtx.region, ctx?.region.code === formCtx.region.code ? ctx.dong : null);
     } catch (err) {
-      showError(err instanceof RateLimitError ? 'rate' : 'failed');
+      if (err instanceof RateLimitError) showError('rate');
+      else if (err instanceof PhotoMetadataError) showError('metadata');
+      else if (err instanceof PhotoUploadError) showError('photo');
+      else showError('failed');
     } finally {
       submit.disabled = false;
+      submit.removeAttribute('aria-busy');
     }
   });
 
