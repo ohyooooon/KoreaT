@@ -29,9 +29,10 @@ function largestPart(f) {
 
 /**
  * @param {HTMLElement} container
- * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, onSelect?: (region|null) => void }} opts
+ * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, onSelect?: (region|null) => void }} opts
+ *   outlines: 시도 코드 → 외곽선 Feature (범위 테두리)
  */
-export function createMapView(container, { features, regionIndex, activeCodes, onSelect = () => {} }) {
+export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), onSelect = () => {} }) {
   const { width, height, padding } = mapConfig;
   const projection = geoMercator().fitExtent(
     [[padding, padding], [width - padding, height - padding]],
@@ -55,7 +56,8 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const active = activeCodes.has(code);
     el.setAttribute('class', active ? 'region' : 'region is-inactive');
     const sido = regionIndex.get(code)?.sido;
-    el.style.setProperty('--fill', mapConfig.sidoColors[sido] ?? mapConfig.defaultFill);
+    const colorSido = mapConfig.colorGroup[sido] ?? sido;
+    el.style.setProperty('--fill', mapConfig.sidoColors[colorSido] ?? mapConfig.defaultFill);
     el.dataset.code = code;
     const title = document.createElementNS(SVG_NS, 'title');
     title.textContent = regionIndex.get(code)?.label ?? code;
@@ -67,6 +69,11 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   const subLayer = svgEl('g', 'sub-layer');
   layer.appendChild(subLayer);
   const subByCode = new Map();
+
+  // 뽑기 범위(도) 테두리 층
+  const outlineEl = svgEl('path', 'scope-outline');
+  outlineEl.style.display = 'none';
+  layer.appendChild(outlineEl);
 
   // 시 이름 라벨 층. 겹치는 라벨은 확대 정도에 따라 숨긴다.
   const labelLayer = svgEl('g', 'label-layer');
@@ -261,6 +268,12 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     showSubAreas,
     clearSubAreas,
     screenPointOf,
+    // 범위 테두리: 시도 코드, 없으면 숨김
+    setScopeOutline(sido) {
+      const f = sido ? outlines.get(sido) : null;
+      if (f) outlineEl.setAttribute('d', path(f));
+      outlineEl.style.display = f ? '' : 'none';
+    },
     showSubLabel,
     setSubClass(code, className, on) {
       subByCode.get(code)?.el.classList.toggle(className, on);

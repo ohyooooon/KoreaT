@@ -87,6 +87,15 @@ body {
 .is-overview .label-star { font-size: 1.3em; }
 .sub-label { font-weight: 800; fill: #7c2d12; }
 
+/* 뽑기 범위(도) 테두리 */
+.scope-outline {
+  fill: none;
+  stroke: #1f2937;
+  stroke-width: calc(2.2px / var(--zoom-k));
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 /* 읍·면·동 (2차 뽑기) */
 .sub-area {
   fill: rgb(255 255 255 / 0.55);
@@ -206,17 +215,21 @@ body {
   gap: 8px;
   margin: 0 12px 4px;
 }
+/* 범위 드롭다운: 숫자 없이 짧게, ∨를 글자 가까이 */
 .draw-scope {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 45%;
+  flex: none;
+  width: auto;
   min-height: var(--touch);
-  padding: 0 8px;
+  padding: 0 34px 0 14px;
   border: 1px solid #d1d5db;
   border-radius: 12px;
-  background: #fff;
-  font-size: 0.95rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23374151' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;
+  appearance: none;
+  -webkit-appearance: none;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--text);
+  cursor: pointer;
 }
 .draw-btn { flex: 1; font-weight: 700; }
 .btn-primary { background: var(--selected); border-color: var(--selected); color: #fff; }

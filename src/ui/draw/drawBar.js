@@ -18,16 +18,22 @@ export function createDrawBar(container, { regions, mapView, overlay, onResult, 
   const button = container.querySelector('[data-role="draw"]');
   const buttonText = container.querySelector('[data-role="draw-text"]');
 
-  const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize });
+  const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
   for (const s of scopes) {
     const opt = document.createElement('option');
     opt.value = s.id;
-    opt.textContent = `${s.label} (${s.count})`;
+    opt.textContent = s.label;
     selectEl.appendChild(opt);
   }
   const saved = loadSetting(SCOPE_KEY, SCOPE_ALL);
   selectEl.value = scopes.some((s) => s.id === saved) ? saved : SCOPE_ALL;
-  selectEl.addEventListener('change', () => saveSetting(SCOPE_KEY, selectEl.value));
+  // 고른 도를 지도에 테두리로 보여 준다
+  const showScope = () => mapView.setScopeOutline(selectEl.value === SCOPE_ALL ? null : selectEl.value);
+  showScope();
+  selectEl.addEventListener('change', () => {
+    saveSetting(SCOPE_KEY, selectEl.value);
+    showScope();
+  });
 
   let lastCode = null;
   let lastSubCode = null;

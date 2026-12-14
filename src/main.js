@@ -5,7 +5,7 @@ import { createMapView } from './ui/map/mapView.js';
 import { createRegionPanel } from './ui/map/regionPanel.js';
 import { createDrawBar } from './ui/draw/drawBar.js';
 
-const { features, regionIndex, activeRegions } = loadMapData();
+const { features, regionIndex, activeRegions, outlines } = loadMapData();
 const activeCodes = new Set(activeRegions.map((r) => r.code));
 let visits = new Set();
 
@@ -26,6 +26,7 @@ mapView = createMapView(document.querySelector('#map'), {
   features,
   regionIndex,
   activeCodes,
+  outlines,
   onSelect: (region) => {
     panel.show(region, { isVisited: !!region && visits.has(region.code) });
     drawBar?.setRetry(false);

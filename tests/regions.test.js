@@ -63,3 +63,13 @@ describe('실제 지도 데이터', () => {
     expect(checkConsistency(features, regionIndex)).toEqual({ missingInList: [], missingInMap: [] });
   });
 });
+
+describe('sidoOutlines', () => {
+  it('실제 데이터: 시도마다 외곽선 하나', async () => {
+    const { outlines, regions } = loadMapData();
+    const sidos = new Set(regions.map((r) => r.sido));
+    expect(outlines.size).toBe(sidos.size);
+    expect(outlines.get('51').geometry.type).toBe('MultiPolygon');
+    expect(outlines.get('51').geometry.coordinates.length).toBeGreaterThan(0);
+  });
+});

@@ -64,3 +64,13 @@ describe('draw', () => {
     }
   });
 });
+
+describe('범위 순서', () => {
+  it('order에 적힌 순서, 없는 시도는 뒤에 코드 순', () => {
+    const rs = [
+      { code: 'a', sido: '12', sidoName: 'A' }, { code: 'b', sido: '41', sidoName: 'B' },
+      { code: 'c', sido: '50', sidoName: 'C' }, { code: 'd', sido: '30', sidoName: 'D' },
+    ];
+    expect(listScopes(rs, { order: ['41', '12'] }).map((s) => s.id)).toEqual([SCOPE_ALL, '41', '12', '30', '50']);
+  });
+});

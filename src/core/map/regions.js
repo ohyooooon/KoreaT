@@ -1,6 +1,6 @@
 // 지역 데이터 조회. DOM을 다루지 않는다.
 // 지역은 이름이 아니라 행정구역 코드(시군구 5자리)로 식별한다.
-import { feature } from 'topojson-client';
+import { feature, merge } from 'topojson-client';
 
 export const TOPO_OBJECT = 'regions';
 
@@ -29,4 +29,21 @@ export function checkConsistency(features, regionIndex) {
 export function filterActive(regions, activeTypes) {
   const set = new Set(activeTypes);
   return regions.filter((r) => set.has(r.type));
+}
+
+// 시도별 외곽선: 같은 시도에 속한 지역 경계를 하나로 합친다 (범위 테두리용)
+// → Map(시도 코드 → GeoJSON Feature)
+export function sidoOutlines(topology, regionIndex, objectName = TOPO_OBJECT) {
+  const bySido = new Map();
+  for (const g of topology.objects[objectName].geometries) {
+    const sido = regionIndex.get(g.properties.code)?.sido;
+    if (!sido) continue;
+    if (!bySido.has(sido)) bySido.set(sido, []);
+    bySido.get(sido).push(g);
+  }
+  const out = new Map();
+  for (const [sido, geoms] of bySido) {
+    out.set(sido, { type: 'Feature', properties: { sido }, geometry: merge(topology, geoms) });
+  }
+  return out;
 }
