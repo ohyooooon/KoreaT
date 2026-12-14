@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { indexRegions, toFeatures, checkConsistency } from '../src/core/map/regions.js';
+import { indexRegions, toFeatures, checkConsistency, filterActive } from '../src/core/map/regions.js';
 import { toRegion } from '../scripts/build-map-data.mjs';
 import { loadMapData } from '../src/core/map/mapData.js';
 
@@ -12,9 +12,14 @@ describe('toRegion (일반구 병합)', () => {
     const r = toRegion({ sgg: '51830', sggnm: '양양군', sido: '51', sidonm: '강원특별자치도' });
     expect(r).toMatchObject({ code: '51830', type: '군' });
   });
-  it('자치구 라벨에 도시 이름을 붙인다', () => {
-    const r = toRegion({ sgg: '12210', sggnm: '동구', sido: '12', sidonm: '전남광주통합특별시' });
-    expect(r.label).toBe('광주 동구');
+  const gwangjuDong = { sgg: '12210', sggnm: '동구', sido: '12', sidonm: '전남광주통합특별시' };
+  it('gu 모드: 자치구 라벨에 도시 이름을 붙인다', () => {
+    expect(toRegion(gwangjuDong, 'gu').label).toBe('광주 동구');
+  });
+  it('all 모드: 자치구와 광역시 군은 도시 하나로, 옛 전남 군은 그대로', () => {
+    expect(toRegion(gwangjuDong, 'all')).toMatchObject({ code: '12200', label: '광주', type: '시' });
+    expect(toRegion({ sgg: '28710', sggnm: '강화군', sido: '28', sidonm: '인천광역시' }, 'all').code).toBe('28000');
+    expect(toRegion({ sgg: '12710', sggnm: '담양군', sido: '12', sidonm: '전남광주통합특별시' }, 'all').code).toBe('12710');
   });
 });
 
@@ -38,7 +43,17 @@ describe('regions core', () => {
   });
 });
 
+describe('filterActive', () => {
+  it('활성 유형만 남긴다', () => {
+    const rs = [{ code: '1', type: '시' }, { code: '2', type: '군' }];
+    expect(filterActive(rs, ['시']).map((r) => r.code)).toEqual(['1']);
+  });
+});
+
 describe('실제 지도 데이터', () => {
+  it('시만 활성: 85개', () => {
+    expect(loadMapData().activeRegions).toHaveLength(85);
+  });
   it('경계와 지역 목록 코드가 모두 일치하고 중복이 없다', () => {
     const { features, regionIndex, regions } = loadMapData();
     expect(regionIndex.size).toBe(regions.length);

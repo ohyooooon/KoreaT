@@ -1,5 +1,8 @@
 // 지도 표시 설정. 수치는 여기에서만 바꾼다.
 export const mapConfig = {
+  // 탭·뽑기 대상이 되는 지역 유형 (regions.json의 type). 나머지는 회색 배경으로만 그린다.
+  // 군까지 넣으려면 ['시', '군'].
+  activeTypes: ['시'],
   // SVG 좌표계 크기 (viewBox). 실제 표시 크기는 CSS가 정한다.
   width: 600,
   height: 800,

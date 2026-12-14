@@ -5,6 +5,7 @@
   --hover: #e8eef6;
   --selected: #ff8a3d;
   --visited: #8fd19e;
+  --inactive: #e5e7eb;
   --text: #222;
   --muted: #6b7280;
   --touch: 44px;
@@ -46,13 +47,14 @@ body {
   cursor: pointer;
 }
 .region.is-visited { fill: var(--visited); }
+.region.is-inactive { fill: var(--inactive); cursor: default; }
 .region.is-selected {
   fill: var(--selected);
   stroke: #b45309;
   stroke-width: calc(1.4px / var(--zoom-k));
 }
 @media (hover: hover) {
-  .region:hover:not(.is-selected) { fill: var(--hover); }
+  .region:hover:not(.is-selected):not(.is-inactive) { fill: var(--hover); }
 }
 
 .btn {

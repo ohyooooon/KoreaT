@@ -2,202 +2,10 @@
  "source": "vuski/admdongkor ver20261001 (통계청 SGIS 행정동 경계, 공공누리 제1유형 / CC BY 4.0)",
  "regions": [
   {
-   "code": "11110",
-   "name": "종로구",
-   "label": "서울 종로구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11140",
-   "name": "중구",
-   "label": "서울 중구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11170",
-   "name": "용산구",
-   "label": "서울 용산구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11200",
-   "name": "성동구",
-   "label": "서울 성동구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11215",
-   "name": "광진구",
-   "label": "서울 광진구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11230",
-   "name": "동대문구",
-   "label": "서울 동대문구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11260",
-   "name": "중랑구",
-   "label": "서울 중랑구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11290",
-   "name": "성북구",
-   "label": "서울 성북구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11305",
-   "name": "강북구",
-   "label": "서울 강북구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11320",
-   "name": "도봉구",
-   "label": "서울 도봉구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11350",
-   "name": "노원구",
-   "label": "서울 노원구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11380",
-   "name": "은평구",
-   "label": "서울 은평구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11410",
-   "name": "서대문구",
-   "label": "서울 서대문구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11440",
-   "name": "마포구",
-   "label": "서울 마포구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11470",
-   "name": "양천구",
-   "label": "서울 양천구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11500",
-   "name": "강서구",
-   "label": "서울 강서구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11530",
-   "name": "구로구",
-   "label": "서울 구로구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11545",
-   "name": "금천구",
-   "label": "서울 금천구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11560",
-   "name": "영등포구",
-   "label": "서울 영등포구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11590",
-   "name": "동작구",
-   "label": "서울 동작구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11620",
-   "name": "관악구",
-   "label": "서울 관악구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11650",
-   "name": "서초구",
-   "label": "서울 서초구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11680",
-   "name": "강남구",
-   "label": "서울 강남구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11710",
-   "name": "송파구",
-   "label": "서울 송파구",
-   "type": "구",
-   "sido": "11",
-   "sidoName": "서울특별시"
-  },
-  {
-   "code": "11740",
-   "name": "강동구",
-   "label": "서울 강동구",
-   "type": "구",
+   "code": "11000",
+   "name": "서울특별시",
+   "label": "서울",
+   "type": "시",
    "sido": "11",
    "sidoName": "서울특별시"
   },
@@ -242,42 +50,10 @@
    "sidoName": "전남광주통합특별시"
   },
   {
-   "code": "12210",
-   "name": "동구",
-   "label": "광주 동구",
-   "type": "구",
-   "sido": "12",
-   "sidoName": "전남광주통합특별시"
-  },
-  {
-   "code": "12240",
-   "name": "서구",
-   "label": "광주 서구",
-   "type": "구",
-   "sido": "12",
-   "sidoName": "전남광주통합특별시"
-  },
-  {
-   "code": "12270",
-   "name": "남구",
-   "label": "광주 남구",
-   "type": "구",
-   "sido": "12",
-   "sidoName": "전남광주통합특별시"
-  },
-  {
-   "code": "12300",
-   "name": "북구",
-   "label": "광주 북구",
-   "type": "구",
-   "sido": "12",
-   "sidoName": "전남광주통합특별시"
-  },
-  {
-   "code": "12330",
-   "name": "광산구",
-   "label": "광주 광산구",
-   "type": "구",
+   "code": "12200",
+   "name": "광주",
+   "label": "광주",
+   "type": "시",
    "sido": "12",
    "sidoName": "전남광주통합특별시"
   },
@@ -418,370 +194,42 @@
    "sidoName": "전남광주통합특별시"
   },
   {
-   "code": "26110",
-   "name": "중구",
-   "label": "부산 중구",
-   "type": "구",
+   "code": "26000",
+   "name": "부산광역시",
+   "label": "부산",
+   "type": "시",
    "sido": "26",
    "sidoName": "부산광역시"
   },
   {
-   "code": "26140",
-   "name": "서구",
-   "label": "부산 서구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26170",
-   "name": "동구",
-   "label": "부산 동구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26200",
-   "name": "영도구",
-   "label": "부산 영도구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26230",
-   "name": "부산진구",
-   "label": "부산 부산진구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26260",
-   "name": "동래구",
-   "label": "부산 동래구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26290",
-   "name": "남구",
-   "label": "부산 남구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26320",
-   "name": "북구",
-   "label": "부산 북구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26350",
-   "name": "해운대구",
-   "label": "부산 해운대구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26380",
-   "name": "사하구",
-   "label": "부산 사하구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26410",
-   "name": "금정구",
-   "label": "부산 금정구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26440",
-   "name": "강서구",
-   "label": "부산 강서구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26470",
-   "name": "연제구",
-   "label": "부산 연제구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26500",
-   "name": "수영구",
-   "label": "부산 수영구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26530",
-   "name": "사상구",
-   "label": "부산 사상구",
-   "type": "구",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "26710",
-   "name": "기장군",
-   "label": "기장군",
-   "type": "군",
-   "sido": "26",
-   "sidoName": "부산광역시"
-  },
-  {
-   "code": "27110",
-   "name": "중구",
-   "label": "대구 중구",
-   "type": "구",
+   "code": "27000",
+   "name": "대구광역시",
+   "label": "대구",
+   "type": "시",
    "sido": "27",
    "sidoName": "대구광역시"
   },
   {
-   "code": "27140",
-   "name": "동구",
-   "label": "대구 동구",
-   "type": "구",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27170",
-   "name": "서구",
-   "label": "대구 서구",
-   "type": "구",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27200",
-   "name": "남구",
-   "label": "대구 남구",
-   "type": "구",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27230",
-   "name": "북구",
-   "label": "대구 북구",
-   "type": "구",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27260",
-   "name": "수성구",
-   "label": "대구 수성구",
-   "type": "구",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27290",
-   "name": "달서구",
-   "label": "대구 달서구",
-   "type": "구",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27710",
-   "name": "달성군",
-   "label": "달성군",
-   "type": "군",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "27720",
-   "name": "군위군",
-   "label": "군위군",
-   "type": "군",
-   "sido": "27",
-   "sidoName": "대구광역시"
-  },
-  {
-   "code": "28125",
-   "name": "제물포구",
-   "label": "인천 제물포구",
-   "type": "구",
+   "code": "28000",
+   "name": "인천광역시",
+   "label": "인천",
+   "type": "시",
    "sido": "28",
    "sidoName": "인천광역시"
   },
   {
-   "code": "28155",
-   "name": "영종구",
-   "label": "인천 영종구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28177",
-   "name": "미추홀구",
-   "label": "인천 미추홀구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28185",
-   "name": "연수구",
-   "label": "인천 연수구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28200",
-   "name": "남동구",
-   "label": "인천 남동구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28237",
-   "name": "부평구",
-   "label": "인천 부평구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28245",
-   "name": "계양구",
-   "label": "인천 계양구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28275",
-   "name": "서해구",
-   "label": "인천 서해구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28290",
-   "name": "검단구",
-   "label": "인천 검단구",
-   "type": "구",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28710",
-   "name": "강화군",
-   "label": "강화군",
-   "type": "군",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "28720",
-   "name": "옹진군",
-   "label": "옹진군",
-   "type": "군",
-   "sido": "28",
-   "sidoName": "인천광역시"
-  },
-  {
-   "code": "30110",
-   "name": "동구",
-   "label": "대전 동구",
-   "type": "구",
+   "code": "30000",
+   "name": "대전광역시",
+   "label": "대전",
+   "type": "시",
    "sido": "30",
    "sidoName": "대전광역시"
   },
   {
-   "code": "30140",
-   "name": "중구",
-   "label": "대전 중구",
-   "type": "구",
-   "sido": "30",
-   "sidoName": "대전광역시"
-  },
-  {
-   "code": "30170",
-   "name": "서구",
-   "label": "대전 서구",
-   "type": "구",
-   "sido": "30",
-   "sidoName": "대전광역시"
-  },
-  {
-   "code": "30200",
-   "name": "유성구",
-   "label": "대전 유성구",
-   "type": "구",
-   "sido": "30",
-   "sidoName": "대전광역시"
-  },
-  {
-   "code": "30230",
-   "name": "대덕구",
-   "label": "대전 대덕구",
-   "type": "구",
-   "sido": "30",
-   "sidoName": "대전광역시"
-  },
-  {
-   "code": "31110",
-   "name": "중구",
-   "label": "울산 중구",
-   "type": "구",
-   "sido": "31",
-   "sidoName": "울산광역시"
-  },
-  {
-   "code": "31140",
-   "name": "남구",
-   "label": "울산 남구",
-   "type": "구",
-   "sido": "31",
-   "sidoName": "울산광역시"
-  },
-  {
-   "code": "31170",
-   "name": "동구",
-   "label": "울산 동구",
-   "type": "구",
-   "sido": "31",
-   "sidoName": "울산광역시"
-  },
-  {
-   "code": "31200",
-   "name": "북구",
-   "label": "울산 북구",
-   "type": "구",
-   "sido": "31",
-   "sidoName": "울산광역시"
-  },
-  {
-   "code": "31710",
-   "name": "울주군",
-   "label": "울주군",
-   "type": "군",
+   "code": "31000",
+   "name": "울산광역시",
+   "label": "울산",
+   "type": "시",
    "sido": "31",
    "sidoName": "울산광역시"
   },

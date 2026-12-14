@@ -30,12 +30,12 @@ async function loadRaw() {
 }
 
 // 행정동 속성 → 지역 정보
-export function toRegion({ sgg, sggnm, sido, sidonm }) {
+export function toRegion({ sgg, sggnm, sido, sidonm }, mode = METRO_MODE) {
   const m = sggnm.match(CITY_WITH_GU);
   const name = m ? m[1] : sggnm;
   const code = m ? `${sgg.slice(0, 4)}0` : sgg;
   const type = name.endsWith('군') ? '군' : name.endsWith('구') ? '구' : '시';
-  const merge = METRO_MODE === 'all' || METRO_MODE === 'area' ? type !== '시' : METRO_MODE === 'city' && type === '구';
+  const merge = mode === 'all' || mode === 'area' ? type !== '시' : mode === 'city' && type === '구';
   // 전남광주통합특별시(12)의 군은 옛 전라남도 군이므로 합치지 않는다
   if (merge && METRO_CITY[sido] && !(sido === '12' && type === '군')) {
     const c = METRO_CITY[sido];

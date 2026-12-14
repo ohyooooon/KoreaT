@@ -24,3 +24,9 @@ export function checkConsistency(features, regionIndex) {
     missingInMap: [...regionIndex.keys()].filter((c) => !featureCodes.has(c)),
   };
 }
+
+// 활성 유형에 속한 지역만 (탭·뽑기 대상)
+export function filterActive(regions, activeTypes) {
+  const set = new Set(activeTypes);
+  return regions.filter((r) => set.has(r.type));
+}

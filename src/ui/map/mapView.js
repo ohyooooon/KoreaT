@@ -9,9 +9,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
  * @param {HTMLElement} container
- * @param {{ features: object[], regionIndex: Map, onSelect?: (region|null) => void }} opts
+ * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, onSelect?: (region|null) => void }} opts
  */
-export function createMapView(container, { features, regionIndex, onSelect = () => {} }) {
+export function createMapView(container, { features, regionIndex, activeCodes, onSelect = () => {} }) {
   const { width, height, padding } = mapConfig;
   const projection = geoMercator().fitExtent(
     [[padding, padding], [width - padding, height - padding]],
@@ -32,7 +32,8 @@ export function createMapView(container, { features, regionIndex, onSelect = () 
     const code = f.properties.code;
     const el = document.createElementNS(SVG_NS, 'path');
     el.setAttribute('d', path(f));
-    el.setAttribute('class', 'region');
+    const active = activeCodes.has(code);
+    el.setAttribute('class', active ? 'region' : 'region is-inactive');
     el.dataset.code = code;
     const title = document.createElementNS(SVG_NS, 'title');
     title.textContent = regionIndex.get(code)?.label ?? code;
@@ -56,6 +57,7 @@ export function createMapView(container, { features, regionIndex, onSelect = () 
   let selected = null;
 
   function setSelected(code) {
+    if (code && !activeCodes.has(code)) code = null;
     if (selected) pathByCode.get(selected)?.el.classList.remove('is-selected');
     selected = code;
     const entry = code ? pathByCode.get(code) : null;
@@ -82,7 +84,7 @@ export function createMapView(container, { features, regionIndex, onSelect = () 
   }
 
   svg.addEventListener('click', (e) => {
-    const code = e.target.closest?.('.region')?.dataset.code ?? null;
+    const code = e.target.closest?.('.region:not(.is-inactive)')?.dataset.code ?? null;
     setSelected(code === selected ? null : code);
   });
 
