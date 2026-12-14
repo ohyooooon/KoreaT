@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mapshaper from 'mapshaper';
 import { TRAVEL_AREAS } from './travelAreas.mjs';
-import { SOURCE_URL, SOURCE_VERSION, SIMPLIFY_PERCENT, DONG_SIMPLIFY_PERCENT, QUANTIZATION, SIDO_SHORT, GU_PREFIX, METRO_MODE, METRO_CITY } from './mapDataConfig.mjs';
+import { SOURCE_URL, SOURCE_VERSION, SIMPLIFY_PERCENT, DONG_SIMPLIFY_PERCENT, EXCLUDE_AREAS, QUANTIZATION, SIDO_SHORT, GU_PREFIX, METRO_MODE, METRO_CITY } from './mapDataConfig.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawDir = path.join(root, 'scripts/raw');
@@ -54,6 +54,25 @@ export function toDong({ adm_cd2, adm_nm, sggnm }, region) {
   return { code: adm_cd2, r: region.code, n: adm_nm.split(' ').at(-1), g };
 }
 
+// 폴리곤 조각 중심이 잘라낼 범위 안인지
+export function inExcludedArea([lon, lat], areas = EXCLUDE_AREAS) {
+  return areas.some((a) =>
+    (a.lonMin === undefined || lon >= a.lonMin) && (a.lonMax === undefined || lon <= a.lonMax)
+    && (a.latMin === undefined || lat >= a.latMin) && (a.latMax === undefined || lat <= a.latMax));
+}
+
+// 먼 섬 조각을 뺀 geometry. 남는 조각이 없으면 null.
+export function stripExcluded(geometry, areas = EXCLUDE_AREAS) {
+  const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  const kept = polys.filter((p) => {
+    const ring = p[0];
+    const c = ring.reduce(([x, y], [a, b]) => [x + a / ring.length, y + b / ring.length], [0, 0]);
+    return !inExcludedArea(c, areas);
+  });
+  if (!kept.length) return null;
+  return kept.length === 1 ? { type: 'Polygon', coordinates: kept[0] } : { type: 'MultiPolygon', coordinates: kept };
+}
+
 // 'area' 모드: 지역 코드 → 권역 정보
 const areaOf = new Map();
 for (const [name, codes] of TRAVEL_AREAS) for (const c of codes) areaOf.set(c, { code: codes[0], name, members: codes });
@@ -66,6 +85,7 @@ function toArea(r) {
 
 async function main() {
   const raw = await loadRaw();
+  raw.features = raw.features.filter((f) => (f.geometry = stripExcluded(f.geometry)));
   const regions = new Map();
   const dongs = [];
   for (const f of raw.features) {

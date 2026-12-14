@@ -40,3 +40,22 @@ describe('dongs core', () => {
     expect(listScopes(activeRegions).find((s) => s.id === '51').label).toBe('강원');
   });
 });
+
+describe('먼 섬 잘라내기', async () => {
+  const { stripExcluded, inExcludedArea } = await import('../scripts/build-map-data.mjs');
+  const sq = (x, y) => [[[x, y], [x + 0.01, y], [x + 0.01, y + 0.01], [x, y]]];
+  it('연평도·울릉도 범위는 빠지고 강화·본토는 남는다', () => {
+    expect(inExcludedArea([125.7, 37.66])).toBe(true); // 연평
+    expect(inExcludedArea([130.9, 37.5])).toBe(true); // 울릉
+    expect(inExcludedArea([126.13, 37.69])).toBe(false); // 강화 서도면
+    expect(inExcludedArea([125.1, 34.07])).toBe(false); // 신안 가거도 (남서해는 유지)
+  });
+  it('조각 일부만 빠지면 나머지를 남기고, 다 빠지면 null', () => {
+    const g = { type: 'MultiPolygon', coordinates: [sq(126.5, 37.5), sq(125.7, 37.6)] };
+    expect(stripExcluded(g)).toEqual({ type: 'Polygon', coordinates: sq(126.5, 37.5) });
+    expect(stripExcluded({ type: 'Polygon', coordinates: sq(130.9, 37.5) })).toBeNull();
+  });
+  it('실제 데이터: 울릉군이 없다', () => {
+    expect(loadMapData().regions.some((r) => r.name === '울릉군')).toBe(false);
+  });
+});

@@ -51,8 +51,10 @@ describe('filterActive', () => {
 });
 
 describe('실제 지도 데이터', () => {
-  it('시만 활성: 85개', () => {
-    expect(loadMapData().activeRegions).toHaveLength(85);
+  it('시·군 활성: 160개 (울릉군 제외, 2026-12-14)', () => {
+    const { activeRegions } = loadMapData();
+    expect(activeRegions).toHaveLength(160);
+    expect(activeRegions.filter((r) => r.type === '시')).toHaveLength(85);
   });
   it('경계와 지역 목록 코드가 모두 일치하고 중복이 없다', () => {
     const { features, regionIndex, regions } = loadMapData();

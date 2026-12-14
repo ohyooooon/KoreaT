@@ -82,7 +82,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     text.setAttribute('y', y);
     const star = svgEl('tspan', 'label-star');
     star.textContent = '★ ';
-    const name = svgEl('tspan');
+    const name = svgEl('tspan', 'label-name');
     name.textContent = regionIndex.get(code)?.label ?? code;
     text.append(star, name);
     labelLayer.appendChild(text);
@@ -110,6 +110,13 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const fs = (mapConfig.labelPx * unitsPerPx()) / zoomK;
     labelLayer.setAttribute('font-size', fs);
     labelLayer.style.setProperty('--halo', `${fs * 0.28}px`);
+    // 전체 화면: 이름은 숨기고 다녀온 곳 ★만 (겹침 검사 없음)
+    const overview = zoomK < mapConfig.labelMinZoom;
+    labelLayer.classList.toggle('is-overview', overview);
+    if (overview) {
+      for (const l of labels) l.el.classList.toggle('is-hidden', !visited.has(l.code));
+      return;
+    }
     const gap = fs * mapConfig.labelGap;
     const rank = (l) => (l.code === selected ? 2 : 0) + (visited.has(l.code) ? 1 : 0);
     const order = [...labels].sort((a, b) => rank(b) - rank(a) || b.area - a.area);

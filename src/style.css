@@ -82,6 +82,9 @@ body {
 .label-star { display: none; fill: var(--star); }
 .region-label.is-visited .label-star { display: inline; }
 .region-label.is-visited { fill: var(--visited-ink); }
+/* 전체 화면: 이름 없이 별만 */
+.is-overview .label-name { display: none; }
+.is-overview .label-star { font-size: 1.3em; }
 .sub-label { font-weight: 800; fill: #7c2d12; }
 
 /* 읍·면·동 (2차 뽑기) */

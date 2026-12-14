@@ -5,6 +5,13 @@ export const SOURCE_URL = `https://raw.githubusercontent.com/vuski/admdongkor/ma
 
 // 경계 단순화 비율 (남길 점의 비율). 낮을수록 파일이 작고 경계가 거칠어진다.
 export const SIMPLIFY_PERCENT = '4%';
+// 지도에서 잘라낼 먼 섬 (폴리곤 조각의 중심이 범위 안이면 뺀다). 경계가 모두 빠진 지역은 목록에서도 빠진다.
+// 2026-12-14 사용자 결정: 지도를 크게 보이게 하려고 서해 북쪽 섬과 동해 섬을 뺀다
+export const EXCLUDE_AREAS = [
+  { name: '서해 북쪽 섬 (백령·대청·연평)', lonMax: 126.0, latMin: 37.4 },
+  { name: '동해 섬 (울릉·독도)', lonMin: 130.5 },
+];
+
 // 읍·면·동 경계(2차 뽑기용) 단순화 비율
 export const DONG_SIMPLIFY_PERCENT = '3%';
 // TopoJSON 좌표 양자화 정밀도

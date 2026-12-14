@@ -2,7 +2,7 @@
 export const mapConfig = {
   // 탭·뽑기 대상이 되는 지역 유형 (regions.json의 type). 나머지는 회색 배경으로만 그린다.
   // 군까지 넣으려면 ['시', '군'].
-  activeTypes: ['시'],
+  activeTypes: ['시', '군'], // 2026-12-14 군 추가 (161칸)
   // SVG 좌표계 크기 (viewBox). 실제 표시 크기는 CSS가 정한다.
   width: 600,
   height: 800,
@@ -37,6 +37,8 @@ export const mapConfig = {
     '50': '#ffd25e', // 제주
   },
   defaultFill: '#ffffff',
+  // 이 배율 미만(전체 화면)에서는 이름 라벨을 숨기고 다녀온 곳 ★만 보인다
+  labelMinZoom: 2,
   // 지역 이름 라벨 글자 크기 (화면 px, 확대해도 같은 크기)
   labelPx: 11,
   // 라벨끼리 겹침 판정 여유 (글자 크기 배수)
