@@ -1,0 +1,36 @@
+// 지도 데이터 변환 설정 (scripts/build-map-data.mjs 전용)
+// 원본: vuski/admdongkor 행정동 경계 (SGIS 공공누리 제1유형 + CC BY 4.0)
+export const SOURCE_VERSION = 'ver20261001';
+export const SOURCE_URL = `https://raw.githubusercontent.com/vuski/admdongkor/master/${SOURCE_VERSION}/HangJeongDong_${SOURCE_VERSION}.geojson`;
+
+// 경계 단순화 비율 (남길 점의 비율). 낮을수록 파일이 작고 경계가 거칠어진다.
+export const SIMPLIFY_PERCENT = '4%';
+// TopoJSON 좌표 양자화 정밀도
+export const QUANTIZATION = 1e5;
+
+// 시도 코드 → 짧은 이름 (지도 라벨·표시용)
+export const SIDO_SHORT = {
+  '11': '서울', '26': '부산', '27': '대구', '28': '인천', '12': '전남광주',
+  '30': '대전', '31': '울산', '36': '세종', '41': '경기', '51': '강원',
+  '43': '충북', '44': '충남', '47': '경북', '48': '경남', '50': '제주', '52': '전북',
+};
+
+// 자치구의 표시 이름 앞에 붙일 도시 이름. 지정하지 않으면 SIDO_SHORT를 쓴다.
+// 전남광주통합특별시의 자치구는 옛 광주광역시 구역이므로 '광주'로 표시한다.
+export const GU_PREFIX = { '12': '광주' };
+
+// 특별시·광역시 처리 방식
+//  'gu'   : 자치구·군을 각각 한 지역으로 (약 230칸)
+//  'city' : 자치구는 도시 하나로 합치고, 군(강화·기장·달성 등)은 따로 (약 170칸)
+//  'all'  : 자치구와 군을 모두 도시 하나로 (약 160칸)
+export const METRO_MODE = process.env.METRO_MODE ?? 'gu';
+// 'city'·'all' 모드에서 자치구를 합친 지역의 코드와 이름. 시도 코드 기준.
+export const METRO_CITY = {
+  '11': { code: '11000', name: '서울특별시', label: '서울' },
+  '26': { code: '26000', name: '부산광역시', label: '부산' },
+  '27': { code: '27000', name: '대구광역시', label: '대구' },
+  '28': { code: '28000', name: '인천광역시', label: '인천' },
+  '12': { code: '12200', name: '광주', label: '광주' }, // 전남광주통합특별시의 옛 광주광역시 구역
+  '30': { code: '30000', name: '대전광역시', label: '대전' },
+  '31': { code: '31000', name: '울산광역시', label: '울산' },
+};

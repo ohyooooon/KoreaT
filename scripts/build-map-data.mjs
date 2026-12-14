@@ -1,0 +1,78 @@
+// 행정동 경계(GeoJSON)를 지역 단위로 합쳐 TopoJSON과 지역 목록을 만든다.
+// 지역 단위: 시·군, 특별시·광역시는 자치구·군. 일반구(수원시 장안구 등)는 시 하나로 합친다.
+// 사용: npm run data:map  (원본은 scripts/raw/에 내려받아 두고 커밋하지 않는다)
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import mapshaper from 'mapshaper';
+import { SOURCE_URL, SOURCE_VERSION, SIMPLIFY_PERCENT, QUANTIZATION, SIDO_SHORT, GU_PREFIX, METRO_MODE, METRO_CITY } from './mapDataConfig.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rawDir = path.join(root, 'scripts/raw');
+const rawFile = path.join(rawDir, `HangJeongDong_${SOURCE_VERSION}.geojson`);
+const outDir = process.env.MAP_OUT_DIR ?? path.join(root, 'src/data');
+
+const CITY_WITH_GU = /^(\S+?시)\S+구$/; // 예: 수원시장안구 → 수원시
+
+async function loadRaw() {
+  try {
+    return JSON.parse(await fs.readFile(rawFile, 'utf8'));
+  } catch {
+    console.log(`원본 내려받는 중: ${SOURCE_URL}`);
+    const res = await fetch(SOURCE_URL);
+    if (!res.ok) throw new Error(`다운로드 실패: ${res.status}`);
+    const text = await res.text();
+    await fs.mkdir(rawDir, { recursive: true });
+    await fs.writeFile(rawFile, text);
+    return JSON.parse(text);
+  }
+}
+
+// 행정동 속성 → 지역 정보
+export function toRegion({ sgg, sggnm, sido, sidonm }) {
+  const m = sggnm.match(CITY_WITH_GU);
+  const name = m ? m[1] : sggnm;
+  const code = m ? `${sgg.slice(0, 4)}0` : sgg;
+  const type = name.endsWith('군') ? '군' : name.endsWith('구') ? '구' : '시';
+  const merge = METRO_MODE === 'all' ? type !== '시' : METRO_MODE === 'city' && type === '구';
+  // 전남광주통합특별시(12)의 군은 옛 전라남도 군이므로 합치지 않는다
+  if (merge && METRO_CITY[sido] && !(sido === '12' && type === '군')) {
+    const c = METRO_CITY[sido];
+    return { code: c.code, name: c.name, label: c.label, type: '시', sido, sidoName: sidonm };
+  }
+  const prefix = type === '구' ? (GU_PREFIX[sido] ?? SIDO_SHORT[sido]) : null;
+  const label = sido === '36' ? '세종' : prefix ? `${prefix} ${name}` : name;
+  return { code, name, label, type, sido, sidoName: sidonm };
+}
+
+async function main() {
+  const raw = await loadRaw();
+  const regions = new Map();
+  for (const f of raw.features) {
+    const r = toRegion(f.properties);
+    regions.set(r.code, r);
+    f.properties = { code: r.code };
+  }
+
+  const cmd = [
+    '-i input.json',
+    '-dissolve code',
+    `-simplify ${SIMPLIFY_PERCENT} keep-shapes`,
+    '-clean',
+    '-rename-layers regions',
+    `-o korea.topo.json format=topojson quantization=${QUANTIZATION}`,
+  ].join(' ');
+  const out = await mapshaper.applyCommands(cmd, { 'input.json': raw });
+  await fs.writeFile(path.join(outDir, 'korea.topo.json'), out['korea.topo.json']);
+
+  const list = [...regions.values()].sort((a, b) => a.code.localeCompare(b.code));
+  const meta = {
+    source: `vuski/admdongkor ${SOURCE_VERSION} (통계청 SGIS 행정동 경계, 공공누리 제1유형 / CC BY 4.0)`,
+    regions: list,
+  };
+  await fs.writeFile(path.join(outDir, 'regions.json'), JSON.stringify(meta, null, 1) + '\n');
+  const size = (out['korea.topo.json'].length / 1024).toFixed(0);
+  console.log(`지역 ${list.length}개, korea.topo.json ${size}KB`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

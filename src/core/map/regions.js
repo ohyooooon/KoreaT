@@ -1,0 +1,26 @@
+// 지역 데이터 조회. DOM을 다루지 않는다.
+// 지역은 이름이 아니라 행정구역 코드(시군구 5자리)로 식별한다.
+import { feature } from 'topojson-client';
+
+export const TOPO_OBJECT = 'regions';
+
+// 지역 목록 → code로 찾는 Map
+export function indexRegions(regions) {
+  return new Map(regions.map((r) => [r.code, r]));
+}
+
+// TopoJSON → GeoJSON Feature 배열 (properties.code 유지)
+export function toFeatures(topology, objectName = TOPO_OBJECT) {
+  const object = topology.objects[objectName];
+  if (!object) throw new Error(`TopoJSON에 '${objectName}' 객체가 없습니다`);
+  return feature(topology, object).features;
+}
+
+// 경계와 지역 목록이 서로 맞는지 검사. 빠진 코드를 돌려준다.
+export function checkConsistency(features, regionIndex) {
+  const featureCodes = new Set(features.map((f) => f.properties.code));
+  return {
+    missingInList: [...featureCodes].filter((c) => !regionIndex.has(c)),
+    missingInMap: [...regionIndex.keys()].filter((c) => !featureCodes.has(c)),
+  };
+}

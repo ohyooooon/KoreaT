@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>국내 여행 지도</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>국내 여행 지도</h1>
+      <span id="region-count" class="muted"></span>
+    </header>
+    <main class="map-wrap">
+      <div id="map" class="map"></div>
+      <button id="reset-zoom" class="btn btn-float" type="button" aria-label="전체 지도 보기">전체</button>
+    </main>
+    <section id="region-panel" class="region-panel" aria-live="polite">
+      <div>
+        <h2 data-role="title"></h2>
+        <p data-role="sub" class="muted"></p>
+      </div>
+      <button data-role="close" class="btn" type="button" aria-label="닫기">✕</button>
+    </section>
+    <footer class="attribution">
+      지도: 통계청 SGIS 행정동 경계(공공누리 제1유형), 가공
+      <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a>
+      (CC BY 4.0)
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
