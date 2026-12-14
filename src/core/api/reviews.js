@@ -11,7 +11,7 @@ export class RateLimitError extends Error {
   }
 }
 
-const COLUMNS = `id, region_code, dong_code, visited_on, content, created_at, updated_at, author_id, author:profiles(nickname), photos:review_photos(${PHOTO_COLUMNS})`;
+const COLUMNS = `id, region_code, dong_code, visited_on, content, created_at, updated_at, is_hidden, author_id, author:profiles(nickname), photos:review_photos(${PHOTO_COLUMNS})`;
 
 // DB 행 → 앱 항목
 function toReview(row) {
@@ -23,6 +23,8 @@ function toReview(row) {
     content: row.content,
     createdAt: row.created_at,
     edited: row.updated_at !== row.created_at,
+    // 신고가 쌓여 숨겨짐 (7단계). 목록에는 작성자 본인에게만 온다
+    hidden: !!row.is_hidden,
     authorId: row.author_id,
     nickname: row.author?.nickname ?? '알 수 없음',
     // 사진 (6단계). 미리보기는 메모리 저장소에서

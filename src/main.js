@@ -65,6 +65,7 @@ const auth = createAuthController({
     mapView.select(region.code, { zoomTo: true });
     if (action.type === 'visit') applyVisit(region, action.on);
     if (action.type === 'review') reviewSheets.openForm({ region, dongCode: action.dongCode ?? null });
+    if (action.type === 'report') reviewSheets.resumeReport(region, action.reviewId);
   },
 });
 

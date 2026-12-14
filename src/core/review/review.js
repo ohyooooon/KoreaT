@@ -29,3 +29,15 @@ export function formatVisitDate(visitedOn, today = todayISO()) {
   const year = y === Number(today.slice(0, 4)) ? '' : `${y}년 `;
   return `${year}${m}월 ${d}일 방문`;
 }
+
+/**
+ * 신고 입력 검사 (7단계). 기타 사유는 설명이 있어야 한다.
+ * @returns {{ ok: true, value: { reason: string, detail: string|null } } | { ok: false, reason: 'noReason'|'detailNeeded'|'detailLong' }}
+ */
+export function validateReport({ reason, detail }, cfg = appConfig.report) {
+  if (!cfg.reasons.includes(reason)) return { ok: false, reason: 'noReason' };
+  const text = String(detail ?? '').trim();
+  if ([...text].length > cfg.detailMax) return { ok: false, reason: 'detailLong' };
+  if (reason === 'other' && !text) return { ok: false, reason: 'detailNeeded' };
+  return { ok: true, value: { reason, detail: text || null } };
+}

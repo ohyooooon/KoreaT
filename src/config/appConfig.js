@@ -28,6 +28,14 @@ export const appConfig = {
     // 방문 날짜로 고를 수 있는 가장 이른 날
     minVisitDate: '1950-01-01',
   },
+  // 신고 (7단계). DB 마이그레이션 20261214050000_review_reports.sql의 값과 같게
+  report: {
+    hideThreshold: 3, // 이만큼 신고가 쌓이면 글을 숨김
+    // 신고 사유 (DB check 목록과 같게). 화면 문구는 ui/review/reportSheet.js
+    reasons: ['spam', 'abuse', 'privacy', 'inappropriate', 'other'],
+    detailMax: 200, // 덧붙이는 설명 길이
+    hourlyLimit: 20, // 한 사람이 한 시간에 할 수 있는 신고 수
+  },
   // 후기 사진 (6단계). DB 마이그레이션 20261214040000_review_photos.sql의 상한과 같게
   photo: {
     maxCount: 5, // 후기 하나에 붙일 수 있는 장수

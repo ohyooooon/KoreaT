@@ -610,3 +610,20 @@ body {
   position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: var(--touch); height: var(--touch);
   border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 1rem; cursor: pointer;
 }
+
+/* 신고 (7단계) */
+.btn-report { color: var(--muted); }
+.review-card.is-reported { padding: 10px 14px; background: #f6f5f2; border-style: dashed; }
+.review-reported { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.review-hidden-note { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #f3f1ec; font-size: 0.8rem; color: #57534e; }
+.report-reasons { margin: 0; padding: 0; border: 0; }
+.report-reasons .field-label { padding: 0; margin-bottom: 6px; }
+.report-reason-list { display: flex; flex-direction: column; gap: 6px; }
+.report-reason {
+  display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 14px;
+  border: 1px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; cursor: pointer;
+}
+.report-reason:has(input:checked) { border-color: var(--selected); background: #fff6ee; font-weight: 600; }
+.report-reason input { width: 18px; height: 18px; margin: 0; accent-color: var(--selected); }
+.report-detail { min-height: 64px; padding: 10px 14px; line-height: 1.45; resize: vertical; font-family: inherit; }
+.report-help { text-align: left; margin: 0; word-break: keep-all; }

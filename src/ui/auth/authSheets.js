@@ -7,6 +7,7 @@ const PROVIDER_LABEL = { kakao: '카카오로 시작하기', google: 'Google로 
 const REASON = {
   visit: '로그인하면 다녀온 곳이 계정에 저장돼요. 휴대폰과 PC에서 같이 볼 수 있어요.',
   review: '후기는 로그인하고 남길 수 있어요. 화면에는 닉네임만 보여요.',
+  report: '신고는 로그인하고 할 수 있어요. 누가 신고했는지는 작성자에게 보이지 않아요.',
   default: '로그인하고 다녀온 곳을 계정에 모아 보세요.',
 };
 

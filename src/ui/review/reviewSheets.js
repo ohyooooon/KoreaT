@@ -6,6 +6,8 @@ import { PhotoUploadError, PhotoMetadataError } from '../../core/api/photos.js';
 import { saveReview } from '../../core/review/save.js';
 import { createPhotoPicker } from './photoPicker.js';
 import { createPhotoViewer } from './photoViewer.js';
+import { listMyReported } from '../../core/api/reports.js';
+import { createReportSheet } from './reportSheet.js';
 import { validateReview, formatVisitDate, todayISO } from '../../core/review/review.js';
 
 const ERROR = {
@@ -31,7 +33,7 @@ function el(tag, className, text) {
  * @param {{
  *   requireLogin: (action) => boolean,     // 로그인 가드
  *   dongName: (regionCode, dongCode) => Promise<string>, // 읍면동(구) 코드 → '성동구 응봉동' (없으면 '')
- *   onChanged: (regionCode, change) => void, // 글이 생기거나 지워짐 → 개수 갱신 등. change: 'created'|'updated'|'deleted'
+ *   onChanged: (regionCode, change) => void, // 글이 생기거나 지워짐 → 개수 갱신 등. change: 'created'|'updated'|'deleted'|'hidden'(신고했더니 이미 가려진 글)
  *   showToast: (msg) => void,
  * }} deps
  */
@@ -47,6 +49,8 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
   }
 
   const viewer = createPhotoViewer();
+  const reportSheet = createReportSheet({ showToast });
+  const loaded = new Map(); // 지금 목록에 있는 후기 id → 후기 (로그인하고 돌아와 신고 이어 하기용)
 
   // ---- 목록 ----
   const listEl = $(listDlg, 'list');
@@ -62,7 +66,26 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
   });
   moreBtn.addEventListener('click', () => loadPage(page + 1));
 
-  async function renderCard(review) {
+  // 내가 신고한 남의 후기: 내용 없이 접어 둔다
+  function renderReportedCard() {
+    const card = el('article', 'review-card is-reported');
+    card.append(el('p', 'review-reported', '신고한 후기라 가렸어요'));
+    return card;
+  }
+
+  async function startReport(review, card) {
+    if (!requireLogin({ type: 'report', regionCode: review.regionCode, reviewId: review.id })) return;
+    const result = await reportSheet.open(review);
+    if (result === 'reported' || result === 'already') card.replaceWith(renderReportedCard());
+    if (result === 'gone') {
+      card.remove();
+      if (!listEl.children.length) emptyEl.hidden = false;
+      onChanged(review.regionCode, 'hidden');
+    }
+  }
+
+  async function renderCard(review, reported = false) {
+    if (reported) return renderReportedCard();
     const card = el('article', 'review-card');
     const head = el('div', 'review-head');
     head.append(el('strong', 'review-author', review.nickname), el('span', 'review-date', formatVisitDate(review.visitedOn, todayISO())));
@@ -78,6 +101,17 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
     if (review.photos.length) card.append(renderPhotoStrip(review.photos));
     card.append(el('p', 'review-content', review.content));
     if (review.edited) card.append(el('p', 'review-edited', '고친 글'));
+    // 내 글이 신고로 숨겨졌을 때 (나에게만 보임)
+    if (review.hidden) card.append(el('p', 'review-hidden-note', '신고가 쌓여 다른 사람에게는 가려진 후기예요'));
+    if (!isMine(review)) {
+      const actions = el('div', 'review-actions');
+      const report = el('button', 'btn btn-small btn-report', '신고');
+      report.type = 'button';
+      report.setAttribute('aria-label', `${review.nickname}님의 후기 신고`);
+      report.addEventListener('click', () => startReport(review, card));
+      actions.append(report);
+      card.append(actions);
+    }
     if (isMine(review)) {
       const actions = el('div', 'review-actions');
       const edit = el('button', 'btn btn-small', '고치기');
@@ -127,8 +161,18 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
     moreBtn.disabled = true;
     try {
       const { items, hasMore } = await listReviews(ctx.region.code, { page: p, pageSize: appConfig.review.pageSize });
-      if (p === 0) listEl.replaceChildren();
-      for (const r of items) listEl.appendChild(await renderCard(r));
+      if (p === 0) {
+        listEl.replaceChildren();
+        loaded.clear();
+      }
+      // 신고 여부를 못 읽어도 목록은 보인다
+      const reported = await listMyReported(items.filter((r) => !isMine(r)).map((r) => r.id)).catch(() => new Set());
+      for (const r of items) {
+        loaded.set(r.id, r);
+        const card = await renderCard(r, reported.has(r.id));
+        card.dataset.reviewId = r.id;
+        listEl.appendChild(card);
+      }
       emptyEl.hidden = listEl.children.length > 0;
       moreBtn.hidden = !hasMore;
     } catch {
@@ -146,7 +190,15 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
     emptyEl.hidden = true;
     moreBtn.hidden = true;
     if (!listDlg.open) listDlg.showModal();
-    loadPage(0);
+    return loadPage(0);
+  }
+
+  // 로그인하고 돌아와서 신고 이어 하기: 목록을 열고 그 후기가 첫 쪽에 있으면 신고 시트를 연다
+  async function resumeReport(region, reviewId) {
+    await openList(region);
+    const review = loaded.get(reviewId);
+    const card = listEl.querySelector(`[data-review-id="${reviewId}"]`);
+    if (review && card && !card.classList.contains('is-reported') && !isMine(review)) startReport(review, card);
   }
 
   // ---- 쓰기, 고치기 ----
@@ -245,5 +297,6 @@ export function createReviewSheets({ requireLogin, dongName, onChanged, showToas
     openList,
     // 로그인하고 돌아와서 이어 쓰기
     openForm,
+    resumeReport,
   };
 }

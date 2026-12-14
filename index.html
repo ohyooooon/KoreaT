@@ -150,6 +150,23 @@
       </form>
       <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
     </dialog>
+    <!-- 신고 시트 (7단계) -->
+    <dialog id="report-sheet" class="bottom-sheet" aria-labelledby="report-title">
+      <form data-role="form" novalidate>
+        <h2 id="report-title">후기 신고</h2>
+        <p data-role="author" class="muted"></p>
+        <fieldset class="report-reasons">
+          <legend class="field-label">신고 사유</legend>
+          <div data-role="reasons" class="report-reason-list"></div>
+        </fieldset>
+        <label class="field-label" for="report-detail">자세한 내용 (선택, 기타는 꼭 적어 주세요)</label>
+        <textarea id="report-detail" data-role="detail" class="text-input report-detail" rows="2" placeholder="어떤 점이 문제인지 적어 주세요"></textarea>
+        <p class="fine-print report-help">신고가 여러 번 쌓이면 후기가 바로 가려지고, 운영자가 확인해요. 누가 신고했는지는 작성자에게 보이지 않아요</p>
+        <p data-role="error" class="form-error" role="alert" hidden></p>
+        <button data-role="submit" class="btn btn-primary btn-block" type="submit">신고하기</button>
+      </form>
+      <form method="dialog"><button class="btn btn-text" value="cancel">취소</button></form>
+    </dialog>
     <!-- 사진 크게 보기 (옆으로 넘김) -->
     <dialog id="photo-viewer" class="photo-viewer" aria-label="사진 크게 보기">
       <div data-role="track" class="viewer-track"></div>
