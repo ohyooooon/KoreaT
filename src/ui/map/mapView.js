@@ -96,6 +96,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   container.appendChild(svg);
 
   let zoomK = 1;
+  let currentTransform = zoomIdentity;
   let selected = null;
   const visited = new Set();
 
@@ -141,6 +142,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
       layer.setAttribute('transform', event.transform.toString());
       svg.style.setProperty('--zoom-k', event.transform.k);
       zoomK = event.transform.k;
+      currentTransform = event.transform;
       updateLabels();
     });
   const svgSel = select(svg).call(zoomBehavior);
@@ -217,6 +219,18 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     updateLabels();
   }
 
+  // 지역(또는 읍·면·동) 라벨 위치의 화면 좌표 (지도 컨테이너 기준 px). 연출용.
+  function screenPointOf(code, { sub = false } = {}) {
+    const entry = sub ? subByCode.get(code) : pathByCode.get(code);
+    if (!entry) return null;
+    entry.anchor ??= path.centroid(largestPart(entry.feature));
+    const [x, y] = currentTransform.apply(entry.anchor);
+    const cw = svg.clientWidth;
+    const ch = svg.clientHeight;
+    const s = Math.min(cw / width, ch / height);
+    return { x: (cw - width * s) / 2 + x * s, y: (ch - height * s) / 2 + y * s };
+  }
+
   svg.addEventListener('click', (e) => {
     const code = e.target.closest?.('.region:not(.is-inactive)')?.dataset.code ?? null;
     setSelected(code === selected ? null : code);
@@ -246,6 +260,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     },
     showSubAreas,
     clearSubAreas,
+    screenPointOf,
     showSubLabel,
     setSubClass(code, className, on) {
       subByCode.get(code)?.el.classList.toggle(className, on);

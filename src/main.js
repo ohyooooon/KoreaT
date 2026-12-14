@@ -33,6 +33,7 @@ mapView = createMapView(document.querySelector('#map'), {
 drawBar = createDrawBar(document.querySelector('#draw-bar'), {
   regions: activeRegions,
   mapView,
+  overlay: document.querySelector('#fx'),
   onResult: (region) => panel.show(region, { mode: 'drawn', isVisited: visits.has(region.code) }),
   onSubResult: (region, dong) => panel.show(region, { mode: 'sub', dong, isVisited: visits.has(region.code) }),
 });

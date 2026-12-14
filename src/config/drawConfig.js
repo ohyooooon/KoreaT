@@ -13,4 +13,21 @@ export const drawConfig = {
   shuffleEndIntervalMs: 220,
   // 2차 뽑기(시 → 읍·면·동) 연출 시간 (ms)
   subShuffleMs: 1200,
+  // 연출 종류 (ui/draw/effects의 키): 'dart' | 'blink'
+  effect: 'dart',
+  subEffect: 'dart',
+  // 다트 연출 (ms)
+  dart: {
+    settleMs: 500, // 범위로 확대하는 애니메이션을 기다리는 시간
+    aimMs: 1500, // 조준경이 후보 위를 도는 시간
+    aimStartIntervalMs: 110,
+    aimEndIntervalMs: 330,
+    lockMs: 260, // 결과로 조준경이 옮겨 가는 시간
+    lockHoldMs: 220, // 고정된 뒤 던지기 전 멈춤
+    flyMs: 380,
+    rippleMs: 550,
+    wobbleMs: 380,
+    holdMs: 450, // 꽂힌 뒤 결과로 확대하기 전 멈춤
+    fadeMs: 300,
+  },
 };

@@ -1,6 +1,6 @@
 // 뽑기 연출: 후보 지역을 깜빡이며 훑다가 결과에서 멈춘다.
 // 결과는 미리 정해져 있고(core/draw), 여기서는 보여 주기만 한다.
-import { drawConfig } from '../../config/drawConfig.js';
+import { drawConfig } from '../../../config/drawConfig.js';
 
 const FLASH = 'is-flash';
 

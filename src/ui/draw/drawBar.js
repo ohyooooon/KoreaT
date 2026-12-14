@@ -1,18 +1,19 @@
-// 뽑기 바: 범위 선택 + 뽑기 버튼. 선택 로직은 core/draw, 연출은 shuffle.js.
+// 뽑기 바: 범위 선택 + 뽑기 버튼. 선택 로직은 core/draw, 연출은 effects/.
 import { drawConfig } from '../../config/drawConfig.js';
 import { draw } from '../../core/draw/index.js';
 import { listScopes, SCOPE_ALL } from '../../core/draw/scope.js';
 import { loadSetting, saveSetting } from '../../core/storage/local.js';
 import { loadDongs } from '../../core/map/dongs.js';
-import { playShuffle } from './shuffle.js';
+import { getEffect } from './effects/index.js';
 
 const SCOPE_KEY = 'drawScope';
 
 /**
  * @param {HTMLElement} container #draw-bar
- * @param {{ regions: object[], mapView: object, onResult: (region) => void, onSubResult?: (region, dong) => void }} opts
+ * @param {{ regions: object[], mapView: object, overlay: HTMLElement, onResult: (region) => void, onSubResult?: (region, dong) => void }} opts
+ *   overlay: 연출(다트 등)을 그릴 지도 위 레이어
  */
-export function createDrawBar(container, { regions, mapView, onResult, onSubResult = () => {} }) {
+export function createDrawBar(container, { regions, mapView, overlay, onResult, onSubResult = () => {} }) {
   const selectEl = container.querySelector('[data-role="scope"]');
   const button = container.querySelector('[data-role="draw"]');
 
@@ -51,7 +52,14 @@ export function createDrawBar(container, { regions, mapView, onResult, onSubResu
     if (selectEl.value === SCOPE_ALL) mapView.resetZoom();
     else mapView.focusMany(candidates.map((r) => r.code));
     try {
-      await playShuffle(mapView.setRegionClass, candidates.map((r) => r.code));
+      await getEffect(drawConfig.effect)({
+        mapView,
+        overlay,
+        setClass: mapView.setRegionClass,
+        codes: candidates.map((r) => r.code),
+        target: region.code,
+        durationMs: drawConfig.shuffleMs,
+      });
     } finally {
       setBusy(false);
     }
@@ -75,7 +83,15 @@ export function createDrawBar(container, { regions, mapView, onResult, onSubResu
       if (!dong) return;
       mapView.select(region.code, { zoomTo: true });
       mapView.showSubAreas(dongs.featuresOf(region.code));
-      await playShuffle(mapView.setSubClass, candidates.map((d) => d.code), { durationMs: drawConfig.subShuffleMs });
+      await getEffect(drawConfig.subEffect)({
+        mapView,
+        overlay,
+        setClass: mapView.setSubClass,
+        codes: candidates.map((d) => d.code),
+        target: dong.code,
+        sub: true,
+        durationMs: drawConfig.subShuffleMs,
+      });
       lastSubCode = dong.code;
       mapView.setSubClass(dong.code, 'is-picked', true);
       mapView.showSubLabel(dong.code, dong.name);
