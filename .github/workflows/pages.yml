@@ -1,4 +1,4 @@
-# GitHub Pages 자동 배포: 아래 브랜치에 올라오면 빌드해서 https://ohyooooon.github.io/KoreaT/ 에 올린다.
+# GitHub Pages 자동 배포: main에 올라오면 빌드해서 https://ohyooooon.github.io/KoreaT/ 에 올린다.
 # Supabase 환경 변수가 없으면 로그인 없는 미리보기 모드로 열린다.
 # 나중에 로그인을 켜려면 저장소 Settings, Secrets and variables, Actions의 Variables에
 # VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY(공개 키)를 넣는다. service_role 키는 절대 넣지 않는다.
@@ -6,7 +6,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, claude/great-mayer-p0ljuk]
+    branches: [main] # Pages 배포는 main에서만 허용된다 (github-pages 환경 규칙)
   workflow_dispatch:
 
 permissions:
