@@ -139,8 +139,9 @@ body {
 .sub-area {
   fill: rgb(255 255 255 / 0.72);
   stroke: #c2410c;
-  stroke-width: calc(0.5px / var(--zoom-k));
-  stroke-opacity: 0.55;
+  /* 2026-12-14 사용자 요청: 경계를 조금 더 또렷하게 (0.5px, 0.55 → 0.8px, 0.75) */
+  stroke-width: calc(0.8px / var(--zoom-k));
+  stroke-opacity: 0.75;
 }
 .sub-area.is-flash { fill: #f97316; stroke-opacity: 1; }
 .sub-area.is-picked {

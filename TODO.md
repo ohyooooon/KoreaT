@@ -93,6 +93,8 @@
   - 구 안 동 뽑기는 그 구로 크게 확대 (`drawConfig.guDongFocus`, `mapConfig.maxZoom` 90)
   - DB: `20261214020000_draws_gu_code.sql` (draws.dong_code에 구 코드 5자리 허용)
 
+- 읍면동(구) 경계선 조금 더 또렷하게 (2026-12-14): `.sub-area` 0.5px, 투명도 0.55 → 0.8px, 0.75
+
 ## 진행 예정
 - [x] 1. 행정구역 경계 데이터 확보, TopoJSON 변환, 지도 렌더링 (지역 단위 선택 후 데이터만 재생성)
 - [x] 2. 기본 랜덤 뽑기 (비로그인)
