@@ -101,6 +101,7 @@ async function main() {
   // 읍면동 경계 + 이름 (앱에서 2차 뽑기 때 늦게 불러온다)
   // 시군 경계는 단순화한 읍면동을 합쳐서 만든다. 따로 단순화하면 두 경계가 어긋나
   // 읍면동 뽑기 때 시군 경계와 읍면동 사이에 틈(조각)이 보인다 (2026-12-14 수정).
+  const metroCodes = Object.values(METRO_CITY).map((m) => m.code);
   const cmd = [
     '-i dongs.json',
     `-simplify ${DONG_SIMPLIFY_PERCENT} keep-shapes`,
@@ -109,7 +110,12 @@ async function main() {
     `-o dongs.topo.json target=dongs format=topojson quantization=${QUANTIZATION}`,
     '-dissolve r copy-fields=r + name=regions',
     '-rename-fields target=regions code=r',
-    `-o korea.topo.json target=regions format=topojson quantization=${QUANTIZATION}`,
+    // 광역시 구 경계 (확대했을 때 구별 색, 2026-12-14). 같은 읍면동을 합쳐 경계가 시군과 정확히 맞는다.
+    // 구 코드 = 행정동 코드 앞 5자리(시군구 코드)
+    `-filter "${JSON.stringify(metroCodes).replaceAll('"', "'")}.indexOf(r) > -1 && g !== ''" target=dongs + name=gus`,
+    '-each "code = code.substr(0, 5)" target=gus',
+    '-dissolve code copy-fields=r,g target=gus',
+    `-o korea.topo.json target=regions,gus format=topojson quantization=${QUANTIZATION}`,
   ].join(' ');
   const out = await mapshaper.applyCommands(cmd, { 'dongs.json': { type: 'FeatureCollection', features: dongs } });
   await fs.writeFile(path.join(outDir, 'dongs.topo.json'), out['dongs.topo.json']);

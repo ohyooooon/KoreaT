@@ -22,6 +22,9 @@ export const drawConfig = {
   ],
   // '안 간 곳만' 스위치 처음 상태 (켜면 다녀온 곳은 후보에서 아예 뺀다. 끄면 안 간 곳 우선 무게만)
   onlyUnvisitedDefault: false,
+  // 2차 뽑기를 구 단위로 할 지역 (지역 코드). 동이 너무 많은 광역시 (2026-12-14 사용자 결정: 우선 구까지만)
+  // 세종은 구가 없어 읍면동 그대로. 나머지 시군도 읍면동.
+  guDrawRegions: ['11000', '26000', '27000', '28000', '12200', '30000', '31000'],
   // 같은 결과가 연달아 나오지 않게 직전 결과를 제외할지
   avoidRepeat: true,
   // 연출: 후보 지역을 깜빡이며 훑는 시간 (ms)
@@ -34,7 +37,9 @@ export const drawConfig = {
   // 2차 뽑기 확대: 시군을 화면에 꽉 차게 (fill = 화면에서 차지할 비율)
   subFocus: { maxZoom: 30, fill: 0.94 },
   // 2차 뽑기 결과: 뽑힌 읍면동으로 한 번 더 확대 (주변이 조금 보이게)
-  subResultFocus: { maxZoom: 40, fill: 0.45 },
+  subResultFocus: { maxZoom: 90, fill: 0.45 },
+  // 광역시 구 안에서 동 뽑기: 그 구를 화면에 꽉 차게 (서울 구는 작아서 많이 확대)
+  guDongFocus: { maxZoom: 90, fill: 0.94 },
   // 연출 종류 (ui/draw/effects의 키): 'dart' | 'blink'
   effect: 'dart',
   subEffect: 'dart',

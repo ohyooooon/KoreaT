@@ -12,6 +12,7 @@
 3. 테이블 만들기: SQL Editor에 `supabase/migrations/`의 SQL 파일을 **파일 이름 순서대로** 붙여 넣고 Run.
    - `20261214000000_profiles.sql` (닉네임)
    - `20261214010000_visits_draws.sql` (다녀온 곳, 뽑기 이력)
+   - `20261214020000_draws_gu_code.sql` (광역시 구 뽑기 이력)
    (CLI를 쓰면 `npx supabase link --project-ref <ref>` 뒤 `npx supabase db push`)
 4. Authentication → URL Configuration
    - Site URL: `https://<도메인>`

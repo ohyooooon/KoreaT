@@ -10,7 +10,7 @@ import { createDrawBar } from './ui/draw/drawBar.js';
 import { createAuthController } from './ui/auth/authController.js';
 import { createToast } from './ui/common/toast.js';
 
-const { features, regionIndex, activeRegions, outlines } = loadMapData();
+const { features, regionIndex, activeRegions, outlines, gus } = loadMapData();
 const activeCodes = new Set(activeRegions.map((r) => r.code));
 let visits = new Set();
 
@@ -67,7 +67,7 @@ const auth = createAuthController({
 
 const panel = createRegionPanel(document.querySelector('#region-panel'), {
   onClose: () => mapView.select(null),
-  onSubDraw: (region) => drawBar.runSub(region),
+  onSubDraw: (region, gu) => drawBar.runSub(region, gu),
   onToggleVisit: (region, on) => {
     // 방문 체크는 로그인 필요 (SPEC 5-1). 막히면 로그인 창이 뜨고, 돌아와서 onResume으로 이어 한다.
     if (!auth.guard.requireLogin({ type: 'visit', regionCode: region.code, on })) return;
@@ -80,6 +80,7 @@ mapView = createMapView(document.querySelector('#map'), {
   regionIndex,
   activeCodes,
   outlines,
+  gus,
   // 다녀온 곳만 눌러서 열 수 있다 (체크 취소용). 뽑는 중에는 막는다.
   canTap: (code) => visits.has(code) && !drawBar?.isBusy(),
   onSelect: (region) => {

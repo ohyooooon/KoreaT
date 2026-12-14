@@ -29,10 +29,10 @@ function largestPart(f) {
 
 /**
  * @param {HTMLElement} container
- * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, onSelect?: (region|null) => void, canTap?: (code: string) => boolean }} opts
+ * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, gus?: object[], onSelect?: (region|null) => void, canTap?: (code: string) => boolean }} opts
  *   outlines: 범위 키(시도 코드 또는 광역시 지역 코드) → 외곽선 Feature (범위 테두리)
  */
-export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), onSelect = () => {}, canTap = () => false }) {
+export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), gus = [], onSelect = () => {}, canTap = () => false }) {
   const { width, height, padding } = mapConfig;
   const projection = geoMercator().fitExtent(
     [[padding, padding], [width - padding, height - padding]],
@@ -64,6 +64,20 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     layer.appendChild(el);
     pathByCode.set(code, { el, feature: f });
   }
+  // 광역시 구 층: 확대하면(mapConfig.guMinZoom) 광역시 위에 구별로 얇은 색 막과 경계를 덮는다.
+  // 막이 반투명이라 아래 시군 상태(선택, 다녀온 곳, 반투명)가 그대로 비친다. 탭은 아래 시 층이 받는다.
+  const guLayer = svgEl('g', 'gu-layer');
+  layer.appendChild(guLayer);
+  const guEls = new Map(); // 광역시 코드 → 구 path 목록
+  for (const gu of gus) {
+    const el = svgEl('path', 'gu-area');
+    el.setAttribute('d', path(gu.feature));
+    el.style.fill = mapConfig.guTints[gu.tint] ?? 'none';
+    guLayer.appendChild(el);
+    if (!guEls.has(gu.regionCode)) guEls.set(gu.regionCode, []);
+    guEls.get(gu.regionCode).push(el);
+  }
+
   // 읍면동 층 (2차 뽑기 때만 채운다). 탭은 아래 시 층이 받는다.
   const subLayer = svgEl('g', 'sub-layer');
   layer.appendChild(subLayer);
@@ -91,6 +105,17 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     text.append(name);
     labelLayer.appendChild(text);
     labels.push({ code, x, y, el: text, flag: null, chars: name.textContent.length, area: path.area(feature) });
+  }
+  // 구 이름 라벨 (구 나눠 보기 때만). parent: 광역시 코드. 이때 광역시 이름 라벨은 숨긴다.
+  for (const gu of gus) {
+    const [x, y] = path.centroid(largestPart(gu.feature));
+    if (!Number.isFinite(x)) continue;
+    const text = svgEl('text', 'region-label gu-label is-hidden');
+    text.setAttribute('x', x);
+    text.setAttribute('y', y);
+    text.textContent = gu.name;
+    labelLayer.appendChild(text);
+    labels.push({ code: gu.code, parent: gu.regionCode, x, y, el: text, flag: null, chars: gu.name.length, area: path.area(gu.feature) });
   }
 
   // 다녀온 곳 표시: 페이지에 하나 있는 <symbol id="visit-mark">(초록 체크)를 쓴다.
@@ -143,7 +168,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     labelLayer.style.setProperty('--halo', `${fs * 0.28}px`);
     for (const l of labels) {
       l.flag?.classList.add('is-hidden');
-      l.el.classList.toggle('is-current', l.code === selected); // 반투명 강조에서 제외
+      l.el.classList.toggle('is-current', l.code === selected || (!!selected && l.parent === selected)); // 반투명 강조에서 제외 (뽑힌 광역시의 구 이름 포함)
     }
     // 전체 화면: 이름은 숨기고 다녀온 곳 깃발만 (겹침 검사 없음)
     const overview = zoomK < mapConfig.labelMinZoom;
@@ -156,12 +181,25 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
       }
       return;
     }
+    // 구 나눠 보기: 확대 배율이 넘고, 2차 뽑기로 동네 경계를 보이는 중이 아닐 때
+    const showGu = zoomK >= mapConfig.guMinZoom && subByCode.size === 0;
+    svg.classList.toggle('show-gu', showGu);
     const flagSize = fs * mapConfig.flagScale;
     const gap = fs * mapConfig.labelGap;
     const rank = (l) => (l.code === selected ? 2 : 0) + (visited.has(l.code) ? 1 : 0);
     const order = [...labels].sort((a, b) => rank(b) - rank(a) || b.area - a.area);
     const placed = [];
     for (const l of order) {
+      // 구 라벨은 구 나눠 보기 때만, 그때 구가 있는 광역시 라벨은 숨김 (다녀온 표시만 가운데에)
+      if (l.parent && !showGu) {
+        l.el.classList.add('is-hidden');
+        continue;
+      }
+      if (showGu && guEls.has(l.code)) {
+        l.el.classList.add('is-hidden');
+        if (visited.has(l.code)) placeFlag(l, l.x, l.y, flagSize);
+        continue;
+      }
       const isVisited = visited.has(l.code);
       const textW = l.chars * fs * 0.95;
       // 다녀온 표시는 이름 오른쪽 위에 배지처럼 (이름 글자에 가리지 않게)
@@ -198,6 +236,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     if (selected) pathByCode.get(selected)?.el.classList.remove('is-selected');
     selected = code;
     const entry = code ? pathByCode.get(code) : null;
+    for (const [r, els] of guEls) for (const el of els) el.classList.toggle('in-selected', r === code);
     if (entry) {
       entry.el.classList.add('is-selected');
       layer.insertBefore(entry.el, subLayer); // 테두리가 이웃에 가려지지 않게 시 층 맨 위로

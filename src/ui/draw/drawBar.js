@@ -106,13 +106,18 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
     onResult(region);
   }
 
-  // 2차 뽑기: 뽑힌(또는 고른) 시 안에서 읍면동 하나
-  async function runSub(region) {
+  // 2차 뽑기: 뽑힌(또는 고른) 시 안에서 읍면동 하나 (광역시는 구 하나)
+  // gu: 광역시에서 구를 정해 두고 그 안의 동을 뽑을 때 ({ code: 구 코드 5자리, name })
+  async function runSub(region, gu = null) {
     if (busy || !region) return;
     setBusy(true);
     try {
       const dongs = await loadDongs();
-      const { region: dong, candidates } = draw(dongs.itemsOf(region.code), {
+      // 광역시는 구 단위, 나머지는 읍면동 (drawConfig.guDrawRegions). 구가 정해져 있으면 그 구의 동
+      const byGu = !gu && drawConfig.guDrawRegions.includes(region.code) && dongs.guItemsOf(region.code).length > 0;
+      const inGu = (d) => !gu || d.code.startsWith(gu.code);
+      const items = byGu ? dongs.guItemsOf(region.code) : dongs.itemsOf(region.code).filter(inGu);
+      const { region: dong, candidates } = draw(items, {
         method: drawConfig.defaultMethod,
         lastCode: lastSubCode,
         avoidRepeat: drawConfig.avoidRepeat,
@@ -120,8 +125,10 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
       });
       if (!dong) return;
       mapView.select(region.code);
-      mapView.showSubAreas(dongs.featuresOf(region.code));
-      mapView.focus(region.code, drawConfig.subFocus); // 시군을 화면에 꽉 차게
+      mapView.showSubAreas(byGu ? dongs.guFeaturesOf(region.code) : dongs.featuresOf(region.code).filter((f) => inGu(f.properties)));
+      // 시군(또는 정한 구)을 화면에 꽉 차게
+      if (gu) mapView.focusMany(items.map((d) => d.code), { ...drawConfig.guDongFocus, sub: true });
+      else mapView.focus(region.code, drawConfig.subFocus);
       await getEffect(drawConfig.subEffect)({
         mapView,
         overlay,

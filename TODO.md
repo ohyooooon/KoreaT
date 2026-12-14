@@ -87,6 +87,12 @@
 - 범위 고르기 새 디자인 (2026-12-14): 기본 `<select>` 대신 범위 버튼 → 아래 시트(`ui/draw/scopePicker.js`). 묶음 제목(전체, 도, 광역시)과 선택 버튼 모두 가운데 정렬, 4칸씩, 고른 곳 주황
 - 알림(toast)을 헤더 아래로 옮김 (하단 패널을 가리지 않게)
 
+- 광역시 구 (2026-12-14 사용자 결정: 동이 너무 많아서 A안 + C안)
+  - 2차 뽑기: 광역시(`drawConfig.guDrawRegions`, 세종 제외)는 구 먼저 → 결과 창의 '○○구 동 뽑기'로 그 구 안의 동, '구 다시 뽑기'로 구만 다시. 구 항목은 읍면동을 합친 모양 (`dongs.js` `guItemsOf`, 구 코드 = 행정동 코드 앞 5자리)
+  - 확대하면(`mapConfig.guMinZoom` 4) 광역시 안을 구별로 나눠 보임: 반투명 색 막(`mapConfig.guTints`, 맞닿은 구끼리 다름) + 경계 + 구 이름. 데이터는 `korea.topo.json`의 `gus` 객체 76개 (127KB)
+  - 구 안 동 뽑기는 그 구로 크게 확대 (`drawConfig.guDongFocus`, `mapConfig.maxZoom` 90)
+  - DB: `20261214020000_draws_gu_code.sql` (draws.dong_code에 구 코드 5자리 허용)
+
 ## 진행 예정
 - [x] 1. 행정구역 경계 데이터 확보, TopoJSON 변환, 지도 렌더링 (지역 단위 선택 후 데이터만 재생성)
 - [x] 2. 기본 랜덤 뽑기 (비로그인)

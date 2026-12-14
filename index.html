@@ -68,9 +68,13 @@
           </button>
           <button data-role="close" class="btn-round btn-close" type="button" aria-label="닫기">✕</button>
         </div>
-        <button data-role="sub-draw" class="btn btn-sub-draw" type="button">
-          <span data-role="sub-draw-text">읍면동까지 뽑기</span>
-        </button>
+        <div class="panel-actions">
+          <!-- 광역시 구 결과일 때만: 구 다시 뽑기 -->
+          <button data-role="sub-redraw" class="btn btn-sub-redraw" type="button" hidden></button>
+          <button data-role="sub-draw" class="btn btn-sub-draw" type="button">
+            <span data-role="sub-draw-text">읍면동까지 뽑기</span>
+          </button>
+        </div>
       </section>
       <section id="draw-bar" class="draw-bar">
         <!-- 안 간 곳만 뽑기: 켜면 다녀온 곳은 후보에서 뺀다 -->

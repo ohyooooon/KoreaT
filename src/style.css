@@ -77,6 +77,18 @@ body {
 .map-svg.is-dim .region:not(.is-selected) { opacity: 0.38; }
 .map-svg.is-dim .region-label:not(.sub-label):not(.is-current) { opacity: 0.55; }
 
+/* 광역시 구 나눠 보기: 확대했을 때만 (mapConfig.guMinZoom) */
+.gu-layer { display: none; pointer-events: none; }
+.map-svg.show-gu .gu-layer { display: inline; }
+.gu-area {
+  stroke: rgb(55 65 81 / 0.45);
+  stroke-width: calc(0.5px / var(--zoom-k));
+  stroke-linejoin: round;
+  transition: opacity 0.35s ease;
+}
+.map-svg.is-dim .gu-area:not(.in-selected) { opacity: 0.38; }
+.gu-label { font-weight: 500; }
+
 /* 지역 이름 라벨 (font-size는 확대에 맞춰 JS가 정한다) */
 .label-layer, .sub-layer { pointer-events: none; }
 .region-label {
@@ -250,6 +262,18 @@ body {
 .btn-flag[aria-pressed='true'] svg { --flag-pole: #78350f; --flag-cloth: #f59e0b; --flag-edge: #b45309; }
 @media (prefers-reduced-motion: reduce) {
   .region-panel, .is-planting { animation: none; }
+}
+/* 패널 행동 줄: 광역시 구 결과면 [구 다시 뽑기][○○구 동 뽑기] 두 개 */
+.panel-actions { display: flex; gap: 8px; }
+.btn-sub-redraw {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #fed7aa;
+  background: #fff;
+  color: #9a3412;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 /* 패널의 주 행동: 읍면동까지 뽑기 (아래 뽑기 버튼보다 한 단계 약하게) */
 .btn-sub-draw {

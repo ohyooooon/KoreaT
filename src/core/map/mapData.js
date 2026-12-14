@@ -3,6 +3,7 @@ import topology from '../../data/korea.topo.json';
 import regionData from '../../data/regions.json';
 import { indexRegions, toFeatures, filterActive, sidoOutlines } from './regions.js';
 import { mapConfig } from '../../config/mapConfig.js';
+import { loadGus } from './gus.js';
 
 export function loadMapData() {
   const regions = regionData.regions;
@@ -13,6 +14,7 @@ export function loadMapData() {
     outlines: sidoOutlines(topology, regionIndex),
     activeRegions: filterActive(regions, mapConfig.activeTypes),
     features: toFeatures(topology),
+    gus: loadGus(topology, mapConfig.guTints.length),
     source: regionData.source,
   };
 }
