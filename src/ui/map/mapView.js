@@ -269,10 +269,8 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     return { x: (cw - width * s) / 2 + x * s, y: (ch - height * s) / 2 + y * s };
   }
 
-  svg.addEventListener('click', (e) => {
-    const code = e.target.closest?.('.region:not(.is-inactive)')?.dataset.code ?? null;
-    setSelected(code === selected ? null : code);
-  });
+  // 지도를 직접 탭해서 고르는 기능은 쓰지 않는다 (2026-12-14 사용자 결정: 지역은 뽑기로만 정한다).
+  // 확대·이동(핀치, 드래그)은 그대로.
 
   return {
     select(code, { zoomTo = false } = {}) {

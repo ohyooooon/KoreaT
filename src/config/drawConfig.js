@@ -1,7 +1,15 @@
 // 뽑기 설정. 수치는 여기에서만 바꾼다.
 export const drawConfig = {
-  // 기본 뽑기 전략 (core/draw/index.js의 strategies 키)
-  defaultMethod: 'uniform',
+  // 기본 뽑기 전략 (core/draw/index.js의 strategies 키): 'weighted'(안 간 곳 우선) | 'uniform'(완전 랜덤)
+  defaultMethod: 'weighted',
+  // 안 간 곳 우선 무게 (1이 보통). 작을수록 덜 나온다.
+  weights: {
+    visited: 0.15, // 깃발 꽂은(다녀온) 곳
+    recent: 0.1, // 최근에 뽑힌 곳
+  },
+  // 최근에 뽑힌 곳으로 기억할 개수 (시·군 / 읍·면·동). 화면을 열어 둔 동안만 기억한다.
+  recentSize: 12,
+  subRecentSize: 8,
   // 범위 필터: 지역이 이 개수 미만인 범위는 목록에서 뺀다.
   // 1: 서울처럼 한 칸뿐인 광역시도 넣는다 (그 범위로 뽑으면 바로 읍·면·동 뽑기)
   minScopeSize: 1,

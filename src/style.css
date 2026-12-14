@@ -57,7 +57,6 @@ body {
   /* 확대해도 경계선 굵기 유지 */
   stroke-width: calc(0.6px / var(--zoom-k));
   stroke-linejoin: round;
-  cursor: pointer;
 }
 /* 다녀온 곳: 시도 색을 진하게 */
 .region.is-visited { fill: color-mix(in srgb, var(--fill, var(--visited)) 55%, var(--visited-ink)); }
@@ -71,9 +70,6 @@ body {
   fill: var(--selected);
   stroke: #b45309;
   stroke-width: calc(1.4px / var(--zoom-k));
-}
-@media (hover: hover) {
-  .region:hover:not(.is-selected):not(.is-inactive) { fill: color-mix(in srgb, var(--fill, var(--land)) 70%, #fff); }
 }
 
 /* 뽑기 결과 강조: 다른 지역은 반투명 */
