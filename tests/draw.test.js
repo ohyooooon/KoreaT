@@ -1,0 +1,66 @@
+import { describe, it, expect } from 'vitest';
+import { uniform } from '../src/core/draw/uniform.js';
+import { listScopes, filterCandidates, SCOPE_ALL } from '../src/core/draw/scope.js';
+import { draw, getStrategy } from '../src/core/draw/index.js';
+import { drawConfig } from '../src/config/drawConfig.js';
+import { loadMapData } from '../src/core/map/mapData.js';
+
+const R = [
+  { code: '11000', sido: '11', sidoName: '서울특별시' },
+  { code: '41110', sido: '41', sidoName: '경기도' },
+  { code: '41130', sido: '41', sidoName: '경기도' },
+  { code: '44130', sido: '44', sidoName: '충청남도' },
+];
+
+describe('uniform 전략', () => {
+  it('random 값에 따라 고른다 (경계값 포함)', () => {
+    expect(uniform.pick(R, { random: () => 0 })).toBe(R[0]);
+    expect(uniform.pick(R, { random: () => 0.5 })).toBe(R[2]);
+    expect(uniform.pick(R, { random: () => 0.9999999 })).toBe(R[3]);
+    expect(uniform.pick(R, { random: () => 1 })).toBe(R[3]);
+  });
+  it('후보가 없으면 null', () => {
+    expect(uniform.pick([])).toBeNull();
+  });
+});
+
+describe('범위 필터', () => {
+  it('전국 + 시도 목록, minSize 미만 시도는 뺀다', () => {
+    const s = listScopes(R, { minSize: 2 });
+    expect(s.map((x) => x.id)).toEqual([SCOPE_ALL, '41']);
+    expect(s[0].count).toBe(4);
+    expect(s[1]).toMatchObject({ label: '경기도', count: 2 });
+  });
+  it('시도와 제외 코드로 거른다', () => {
+    expect(filterCandidates(R, { scope: '41' }).map((r) => r.code)).toEqual(['41110', '41130']);
+    expect(filterCandidates(R, { excludeCodes: ['11000', '41110'] })).toHaveLength(2);
+    expect(filterCandidates(R)).toHaveLength(4);
+  });
+});
+
+describe('draw', () => {
+  it('직전 결과는 후보가 2개 이상일 때 뺀다', () => {
+    for (let i = 0; i < 20; i++) {
+      const { region } = draw(R, { method: 'uniform', scope: '41', lastCode: '41110' });
+      expect(region.code).toBe('41130');
+    }
+  });
+  it('후보가 1개면 직전 결과라도 뽑는다', () => {
+    const { region } = draw(R, { method: 'uniform', scope: '44', lastCode: '44130' });
+    expect(region.code).toBe('44130');
+  });
+  it('후보가 없으면 null', () => {
+    expect(draw(R, { method: 'uniform', scope: '99' }).region).toBeNull();
+  });
+  it('모르는 방식이면 오류', () => {
+    expect(() => getStrategy('nope')).toThrow();
+  });
+  it('실제 데이터: 기본 방식으로 활성 지역 안에서만 뽑는다', () => {
+    const { activeRegions } = loadMapData();
+    const codes = new Set(activeRegions.map((r) => r.code));
+    for (let i = 0; i < 50; i++) {
+      const { region } = draw(activeRegions, { method: drawConfig.defaultMethod });
+      expect(codes.has(region.code)).toBe(true);
+    }
+  });
+});

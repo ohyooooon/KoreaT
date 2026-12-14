@@ -16,11 +16,20 @@
       <button id="reset-zoom" class="btn btn-float" type="button" aria-label="전체 지도 보기">전체</button>
     </main>
     <section id="region-panel" class="region-panel" aria-live="polite">
-      <div>
+      <div class="region-panel-text">
+        <span data-role="badge" class="badge" hidden>뽑기 결과</span>
         <h2 data-role="title"></h2>
         <p data-role="sub" class="muted"></p>
       </div>
-      <button data-role="close" class="btn" type="button" aria-label="닫기">✕</button>
+      <div class="region-panel-actions">
+        <button data-role="redraw" class="btn" type="button" hidden>다시 뽑기</button>
+        <button data-role="close" class="btn" type="button" aria-label="닫기">✕</button>
+      </div>
+    </section>
+    <section id="draw-bar" class="draw-bar">
+      <label class="visually-hidden" for="draw-scope">뽑기 범위</label>
+      <select id="draw-scope" data-role="scope" class="draw-scope"></select>
+      <button data-role="draw" class="btn btn-primary draw-btn" type="button">🎲 여행지 뽑기</button>
     </section>
     <footer class="attribution">
       지도: 통계청 SGIS 행정동 경계(공공누리 제1유형), 가공

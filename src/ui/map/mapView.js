@@ -69,9 +69,19 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   }
 
   function focus(code) {
-    const entry = pathByCode.get(code);
-    if (!entry) return;
-    const [[x0, y0], [x1, y1]] = path.bounds(entry.feature);
+    focusMany([code]);
+  }
+
+  // 여러 지역을 감싸는 범위로 확대 (뽑기 범위 보여 주기 등)
+  function focusMany(codes) {
+    const entries = codes.map((c) => pathByCode.get(c)).filter(Boolean);
+    if (!entries.length) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const { feature } of entries) {
+      const [[a, b], [c, d]] = path.bounds(feature);
+      x0 = Math.min(x0, a); y0 = Math.min(y0, b);
+      x1 = Math.max(x1, c); y1 = Math.max(y1, d);
+    }
     const k = Math.min(
       mapConfig.focusMaxZoom,
       0.8 / Math.max((x1 - x0) / width, (y1 - y0) / height),
@@ -94,6 +104,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
       if (zoomTo && code) focus(code);
     },
     focus,
+    focusMany,
     resetZoom() {
       svgSel.transition().duration(mapConfig.transitionMs).call(zoomBehavior.transform, zoomIdentity);
     },
