@@ -129,6 +129,8 @@
 - 파일 하나로 공유 (2026-12-14 사용자 요청: 도트몬 도감처럼): `npm run build:single` → `dist-single/index.html` 하나에 JS, CSS, 지도 데이터를 모두 넣음 (약 1.2MB). 파일로 열면 서버 없이 동작 (로그인 없는 미리보기 모드). 제목 글꼴만 인터넷에서 받음
   - 결과 파일은 `release/국내여행지도.html`로 저장소에 올려 둠 (코드를 고치면 다시 만들어 올려야 함). 휴대폰 화면 흉내(Pixel 7, iPhone 13, 320px)로 파일 열기, 뽑기, 방문 체크 확인
 
+- 웹 주소 (2026-12-14): GitHub Pages로 `https://ohyooooon.github.io/KoreaT/`. `main`에 올라오면 `.github/workflows/pages.yml`이 테스트, 빌드, 배포. 환경 변수가 없으면 미리보기 모드 (로그인 켜기는 저장소 Variables에 공개 키)
+
 ## 진행 예정
 - [x] 1. 행정구역 경계 데이터 확보, TopoJSON 변환, 지도 렌더링 (지역 단위 선택 후 데이터만 재생성)
 - [x] 2. 기본 랜덤 뽑기 (비로그인)
