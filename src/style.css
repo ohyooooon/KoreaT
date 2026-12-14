@@ -627,3 +627,6 @@ body {
 .report-reason input { width: 18px; height: 18px; margin: 0; accent-color: var(--selected); }
 .report-detail { min-height: 64px; padding: 10px 14px; line-height: 1.45; resize: vertical; font-family: inherit; }
 .report-help { text-align: left; margin: 0; word-break: keep-all; }
+
+/* 스크립트가 돌지 못할 때만 보이는 안내 (index.html, main.js가 지움) */
+.boot-fallback { margin: 32px 20px; padding: 16px; border-radius: 14px; background: #fff; text-align: center; line-height: 1.6; color: var(--text); word-break: keep-all; }

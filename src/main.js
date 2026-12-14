@@ -104,6 +104,8 @@ const panel = createRegionPanel(document.querySelector('#region-panel'), {
   },
 });
 
+// 스크립트가 돌면 '불러오지 못했어요' 안내를 지운다 (index.html)
+document.querySelector('.boot-fallback')?.remove();
 mapView = createMapView(document.querySelector('#map'), {
   features,
   regionIndex,

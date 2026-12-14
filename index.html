@@ -52,11 +52,14 @@
       </div>
     </header>
     <main class="map-wrap">
-      <div id="map" class="map"></div>
+      <div id="map" class="map">
+        <!-- 스크립트가 돌지 못할 때(휴대폰 파일 미리보기 등)만 남는 안내. main.js가 지도를 그리기 전에 지운다 -->
+        <p class="boot-fallback">지도를 불러오지 못했어요.<br />휴대폰의 파일 미리보기에서는 동작하지 않아요. 웹 브라우저(Chrome, Safari)에서 열어 주세요.</p>
+      </div>
       <div id="fx" class="fx-layer" aria-hidden="true"></div>
     </main>
     <div class="sheet">
-      <section id="region-panel" class="region-panel" aria-live="polite">
+      <section id="region-panel" class="region-panel" aria-live="polite" hidden>
         <div class="region-panel-top">
           <div class="region-panel-text">
             <p data-role="badge" class="panel-caption" hidden></p>
