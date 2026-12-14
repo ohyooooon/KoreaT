@@ -16,6 +16,7 @@ const SCOPE_KEY = 'drawScope';
 export function createDrawBar(container, { regions, mapView, overlay, onResult, onSubResult = () => {} }) {
   const selectEl = container.querySelector('[data-role="scope"]');
   const button = container.querySelector('[data-role="draw"]');
+  const buttonText = container.querySelector('[data-role="draw-text"]');
 
   const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize });
   for (const s of scopes) {
@@ -101,6 +102,11 @@ export function createDrawBar(container, { regions, mapView, overlay, onResult, 
     }
   }
 
+  // 결과가 떠 있으면 버튼이 '다시 뽑기'가 된다
+  function setRetry(on) {
+    if (buttonText) buttonText.textContent = on ? '다시 뽑기' : '여행지 뽑기';
+  }
+
   button.addEventListener('click', run);
-  return { run, runSub, isBusy: () => busy };
+  return { run, runSub, setRetry, isBusy: () => busy };
 }

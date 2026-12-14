@@ -13,7 +13,6 @@ let mapView;
 let drawBar;
 const panel = createRegionPanel(document.querySelector('#region-panel'), {
   onClose: () => mapView.select(null),
-  onRedraw: () => drawBar.run(),
   onSubDraw: (region) => drawBar.runSub(region),
   onToggleVisit: async (region, on) => {
     visits = await setVisit(region.code, on);
@@ -27,15 +26,24 @@ mapView = createMapView(document.querySelector('#map'), {
   features,
   regionIndex,
   activeCodes,
-  onSelect: (region) => panel.show(region, { isVisited: !!region && visits.has(region.code) }),
+  onSelect: (region) => {
+    panel.show(region, { isVisited: !!region && visits.has(region.code) });
+    drawBar?.setRetry(false);
+  },
 });
 
 drawBar = createDrawBar(document.querySelector('#draw-bar'), {
   regions: activeRegions,
   mapView,
   overlay: document.querySelector('#fx'),
-  onResult: (region) => panel.show(region, { mode: 'drawn', isVisited: visits.has(region.code) }),
-  onSubResult: (region, dong) => panel.show(region, { mode: 'sub', dong, isVisited: visits.has(region.code) }),
+  onResult: (region) => {
+    panel.show(region, { mode: 'drawn', isVisited: visits.has(region.code) });
+    drawBar.setRetry(true);
+  },
+  onSubResult: (region, dong) => {
+    panel.show(region, { mode: 'sub', dong, isVisited: visits.has(region.code) });
+    drawBar.setRetry(true);
+  },
 });
 
 function updateCount() {
