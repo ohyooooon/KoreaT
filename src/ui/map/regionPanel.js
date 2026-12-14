@@ -14,20 +14,22 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
   const badge = $('badge');
   const subDraw = $('sub-draw');
   const subDrawText = $('sub-draw-text');
-  const visit = $('visit');
-  const visitIcon = $('visit-icon');
-  const visitText = $('visit-text');
+  const visit = $('visit'); // 깃발 토글: 꽂으면 다녀온 곳
 
   let current = null;
   let visited = false;
 
   $('close').addEventListener('click', onClose);
   subDraw.addEventListener('click', () => current && onSubDraw(current));
-  visit.addEventListener('click', () => current && onToggleVisit(current, !visited));
+  visit.addEventListener('click', () => {
+    if (!current) return;
+    onToggleVisit(current, !visited);
+    // 깃발을 꽂을 때 살짝 튀는 효과 (CSS, 움직임 줄이기 설정이면 꺼짐)
+    visit.classList.remove('is-planting');
+    if (!visited) requestAnimationFrame(() => visit.classList.add('is-planting'));
+  });
 
   function renderVisit() {
-    visitIcon.textContent = visited ? '★' : '☆';
-    visitText.textContent = visited ? '다녀옴' : '다녀왔어요';
     visit.setAttribute('aria-pressed', String(visited));
     visit.setAttribute('aria-label', `${current?.label ?? ''} ${visited ? '다녀온 곳에서 빼기' : '다녀온 곳으로 체크'}`);
     visit.classList.toggle('is-on', visited);

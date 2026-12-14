@@ -31,19 +31,27 @@ export function filterActive(regions, activeTypes) {
   return regions.filter((r) => set.has(r.type));
 }
 
-// 시도별 외곽선: 같은 시도에 속한 지역 경계를 하나로 합친다 (범위 테두리용)
-// → Map(시도 코드 → GeoJSON Feature)
+// 뽑기 범위 묶음: 특별·광역시(세종 포함)는 'metro' 하나로, 나머지는 시도 코드
+export const METRO_SCOPE = 'metro';
+export function scopeKeyOf(region) {
+  return region.metro ? METRO_SCOPE : region.sido;
+}
+
+// 범위별 외곽선: 같은 범위에 속한 지역 경계를 하나로 합친다 (범위 테두리용)
+// 도 외곽선에서는 광역시가 빠져 구멍으로 남는다.
+// → Map(범위 키 → GeoJSON Feature)
 export function sidoOutlines(topology, regionIndex, objectName = TOPO_OBJECT) {
-  const bySido = new Map();
+  const byKey = new Map();
   for (const g of topology.objects[objectName].geometries) {
-    const sido = regionIndex.get(g.properties.code)?.sido;
-    if (!sido) continue;
-    if (!bySido.has(sido)) bySido.set(sido, []);
-    bySido.get(sido).push(g);
+    const region = regionIndex.get(g.properties.code);
+    if (!region) continue;
+    const key = scopeKeyOf(region);
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(g);
   }
   const out = new Map();
-  for (const [sido, geoms] of bySido) {
-    out.set(sido, { type: 'Feature', properties: { sido }, geometry: merge(topology, geoms) });
+  for (const [key, geoms] of byKey) {
+    out.set(key, { type: 'Feature', properties: { scope: key }, geometry: merge(topology, geoms) });
   }
   return out;
 }

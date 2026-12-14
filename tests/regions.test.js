@@ -65,10 +65,10 @@ describe('실제 지도 데이터', () => {
 });
 
 describe('sidoOutlines', () => {
-  it('실제 데이터: 시도마다 외곽선 하나', async () => {
-    const { outlines, regions } = loadMapData();
-    const sidos = new Set(regions.map((r) => r.sido));
-    expect(outlines.size).toBe(sidos.size);
+  it('실제 데이터: 범위(도 9개 + 특별·광역시)마다 외곽선 하나', async () => {
+    const { outlines } = loadMapData();
+    expect(outlines.size).toBe(10);
+    expect(outlines.has('metro')).toBe(true);
     expect(outlines.get('51').geometry.type).toBe('MultiPolygon');
     expect(outlines.get('51').geometry.coordinates.length).toBeGreaterThan(0);
   });

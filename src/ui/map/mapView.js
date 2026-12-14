@@ -30,7 +30,7 @@ function largestPart(f) {
 /**
  * @param {HTMLElement} container
  * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, onSelect?: (region|null) => void }} opts
- *   outlines: 시도 코드 → 외곽선 Feature (범위 테두리)
+ *   outlines: 범위 키(시도 코드 또는 'metro') → 외곽선 Feature (범위 테두리)
  */
 export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), onSelect = () => {} }) {
   const { width, height, padding } = mapConfig;
@@ -56,8 +56,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const active = activeCodes.has(code);
     el.setAttribute('class', active ? 'region' : 'region is-inactive');
     const sido = regionIndex.get(code)?.sido;
-    const colorSido = mapConfig.colorGroup[sido] ?? sido;
-    el.style.setProperty('--fill', mapConfig.sidoColors[colorSido] ?? mapConfig.defaultFill);
+    el.style.setProperty('--fill', mapConfig.regionColors[code] ?? mapConfig.sidoColors[sido] ?? mapConfig.defaultFill);
     el.dataset.code = code;
     const title = document.createElementNS(SVG_NS, 'title');
     title.textContent = regionIndex.get(code)?.label ?? code;
@@ -88,7 +87,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     text.setAttribute('x', x);
     text.setAttribute('y', y);
     const star = svgEl('tspan', 'label-star');
-    star.textContent = '★ ';
+    star.textContent = '🚩';
     const name = svgEl('tspan', 'label-name');
     name.textContent = regionIndex.get(code)?.label ?? code;
     text.append(star, name);
@@ -268,9 +267,9 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     showSubAreas,
     clearSubAreas,
     screenPointOf,
-    // 범위 테두리: 시도 코드, 없으면 숨김
-    setScopeOutline(sido) {
-      const f = sido ? outlines.get(sido) : null;
+    // 범위 테두리: 범위 키, 없으면 숨김
+    setScopeOutline(scope) {
+      const f = scope ? outlines.get(scope) : null;
       if (f) outlineEl.setAttribute('d', path(f));
       outlineEl.style.display = f ? '' : 'none';
     },

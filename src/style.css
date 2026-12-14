@@ -90,8 +90,8 @@ body {
 /* 뽑기 범위(도) 테두리 */
 .scope-outline {
   fill: none;
-  stroke: #1f2937;
-  stroke-width: calc(2.2px / var(--zoom-k));
+  stroke: rgb(31 41 55 / 0.55);
+  stroke-width: calc(1.5px / var(--zoom-k));
   stroke-linejoin: round;
   pointer-events: none;
 }
@@ -157,63 +157,74 @@ body {
 }
 .btn-float { position: absolute; right: 12px; bottom: 12px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.12); }
 
+/* 하단 시트: 결과 패널 + 뽑기 바 + 출처를 한 장의 흰 카드로 */
+.sheet {
+  position: relative;
+  z-index: 6;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 0.08);
+  padding-top: 6px;
+}
 .region-panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: 0 12px 8px;
-  padding: 14px 14px 14px 18px;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.12);
+  padding: 12px 16px 14px;
+  border-bottom: 1px solid #f0ece6;
+  animation: rise 0.22s ease-out;
 }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .region-panel[hidden] { display: none; }
-.region-panel h2 { margin: 0 0 2px; font-size: 1.35rem; line-height: 1.2; }
-.region-panel .muted { font-size: 0.9rem; }
+.region-panel h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
+.region-panel .muted { font-size: 0.88rem; margin-top: 2px; }
 .region-panel-top { display: flex; align-items: center; gap: 8px; }
 .region-panel-text { flex: 1; min-width: 0; }
-.region-panel.is-drawn { box-shadow: 0 0 0 2px var(--selected), 0 2px 12px rgb(0 0 0 / 0.12); }
-.badge {
-  display: inline-block;
-  margin-bottom: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #fff1e6;
-  color: #9a3412;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.badge[hidden], .btn[hidden] { display: none; }
-.btn-icon { flex-shrink: 0; width: var(--touch); padding: 0; font-size: 1.05rem; color: var(--muted); }
-/* 다녀왔어요 토글: 별 + 글자, 켜지면 노란색 */
-.btn-visit {
+.panel-caption { margin: 0 0 2px; font-size: 0.8rem; font-weight: 700; color: #c2410c; }
+.panel-caption[hidden], .btn[hidden] { display: none; }
+
+/* 둥근 아이콘 버튼 (깃발, 닫기) */
+.btn-round {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 999px;
-  padding: 0 14px 0 10px;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
 }
-.visit-icon { font-size: 1.25rem; line-height: 1; color: #9ca3af; }
-.btn-visit.is-on { background: #fff7e0; border-color: var(--star); color: #92400e; }
-.btn-visit.is-on .visit-icon { color: var(--star); }
-/* 패널의 주 행동: 읍·면·동까지 뽑기 (아래 뽑기 바와 구분되게 테두리 강조형) */
+.btn-close { border-color: transparent; background: #f3f4f6; }
+/* 깃발 토글: 꺼짐은 빈 깃발, 켜지면 빨간 깃발 */
+.btn-flag svg path { fill: none; stroke: #6b7280; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn-flag[aria-pressed='true'] { background: #fef2f2; border-color: #fca5a5; }
+.btn-flag[aria-pressed='true'] .flag-pole { stroke: #7f1d1d; }
+.btn-flag[aria-pressed='true'] .flag-cloth { fill: #ef4444; stroke: #b91c1c; }
+.btn-flag.is-planting svg { animation: plant 0.35s ease-out; }
+@keyframes plant { 0% { transform: translateY(-6px) scale(1.15); } 60% { transform: translateY(1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .region-panel, .btn-flag.is-planting svg { animation: none; }
+}
+/* 패널의 주 행동: 읍·면·동까지 뽑기 (아래 뽑기 버튼보다 한 단계 약하게) */
 .btn-sub-draw {
   width: 100%;
   min-height: 48px;
-  border: 2px solid var(--selected);
-  background: #fff7f0;
+  border: 0;
+  background: #fff1e6;
   color: #9a3412;
   font-size: 1rem;
   font-weight: 700;
 }
-.btn:focus-visible, .draw-scope:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.btn:focus-visible, .btn-round:focus-visible, .draw-scope:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 
 .draw-bar {
   display: flex;
   gap: 8px;
-  margin: 0 12px 4px;
+  padding: 10px 12px 4px;
 }
 /* 범위 드롭다운: 숫자 없이 짧게, ∨를 글자 가까이 */
 .draw-scope {

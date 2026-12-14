@@ -39,11 +39,13 @@ export function toRegion({ sgg, sggnm, sido, sidonm }, mode = METRO_MODE) {
   // 전남광주통합특별시(12)의 군은 옛 전라남도 군이므로 합치지 않는다
   if (merge && METRO_CITY[sido] && !(sido === '12' && type === '군')) {
     const c = METRO_CITY[sido];
-    return { code: c.code, name: c.name, label: c.label, type: '시', sido, sidoName: sidonm, sidoShort: SIDO_SHORT[sido] };
+    return { code: c.code, name: c.name, label: c.label, type: '시', sido, sidoName: sidonm, sidoShort: SIDO_SHORT[sido], metro: true };
   }
   const prefix = type === '구' ? (GU_PREFIX[sido] ?? SIDO_SHORT[sido]) : null;
   const label = sido === '36' ? '세종' : prefix ? `${prefix} ${name}` : name;
-  return { code, name, label, type, sido, sidoName: sidonm, sidoShort: SIDO_SHORT[sido] };
+  const r = { code, name, label, type, sido, sidoName: sidonm, sidoShort: SIDO_SHORT[sido] };
+  if (sido === '36') r.metro = true; // 세종특별자치시도 특별·광역시 묶음에 넣는다
+  return r;
 }
 
 // 행정동 속성 → 읍·면·동 정보 (2차 뽑기용). region은 이 동이 속한 지역.

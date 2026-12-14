@@ -49,7 +49,7 @@ drawBar = createDrawBar(document.querySelector('#draw-bar'), {
 
 function updateCount() {
   const n = [...visits].filter((c) => activeCodes.has(c)).length;
-  document.querySelector('#region-count').textContent = `${activeRegions.length}개 지역 · ★ ${n}곳 다녀옴`;
+  document.querySelector('#region-count').textContent = `${activeRegions.length}개 지역 · 🚩 ${n}곳 다녀옴`;
 }
 
 document.querySelector('#reset-zoom').addEventListener('click', () => mapView.resetZoom());

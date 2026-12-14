@@ -16,33 +16,37 @@
       <div id="fx" class="fx-layer" aria-hidden="true"></div>
       <button id="reset-zoom" class="btn btn-float" type="button" aria-label="전체 지도 보기">전체</button>
     </main>
-    <section id="region-panel" class="region-panel" aria-live="polite">
-      <div class="region-panel-top">
-        <div class="region-panel-text">
-          <span data-role="badge" class="badge" hidden></span>
-          <h2 data-role="title"></h2>
-          <p data-role="sub" class="muted"></p>
+    <div class="sheet">
+      <section id="region-panel" class="region-panel" aria-live="polite">
+        <div class="region-panel-top">
+          <div class="region-panel-text">
+            <p data-role="badge" class="panel-caption" hidden></p>
+            <h2 data-role="title"></h2>
+            <p data-role="sub" class="muted"></p>
+          </div>
+          <button data-role="visit" class="btn-round btn-flag" type="button" aria-pressed="false" aria-label="다녀온 곳으로 체크" title="다녀온 곳 체크">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path class="flag-pole" d="M6 21V3.5" />
+              <path class="flag-cloth" d="M6 4.5h11.5l-2.8 4 2.8 4H6z" />
+            </svg>
+          </button>
+          <button data-role="close" class="btn-round btn-close" type="button" aria-label="닫기">✕</button>
         </div>
-        <button data-role="visit" class="btn btn-visit" type="button" aria-pressed="false">
-          <span data-role="visit-icon" class="visit-icon" aria-hidden="true">☆</span>
-          <span data-role="visit-text">다녀왔어요</span>
+        <button data-role="sub-draw" class="btn btn-sub-draw" type="button">
+          <span aria-hidden="true">🎯</span> <span data-role="sub-draw-text">읍·면·동까지 뽑기</span>
         </button>
-        <button data-role="close" class="btn btn-icon" type="button" aria-label="닫기">✕</button>
-      </div>
-      <button data-role="sub-draw" class="btn btn-sub-draw" type="button">
-        <span aria-hidden="true">🎯</span> <span data-role="sub-draw-text">읍·면·동까지 뽑기</span>
-      </button>
-    </section>
-    <section id="draw-bar" class="draw-bar">
-      <label class="visually-hidden" for="draw-scope">뽑기 범위</label>
-      <select id="draw-scope" data-role="scope" class="draw-scope"></select>
-      <button data-role="draw" class="btn btn-primary draw-btn" type="button"><span aria-hidden="true">🎯</span> <span data-role="draw-text">여행지 뽑기</span></button>
-    </section>
-    <footer class="attribution">
-      지도: 통계청 SGIS 행정동 경계(공공누리 제1유형), 가공
-      <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a>
-      (CC BY 4.0)
-    </footer>
+      </section>
+      <section id="draw-bar" class="draw-bar">
+        <label class="visually-hidden" for="draw-scope">뽑기 범위</label>
+        <select id="draw-scope" data-role="scope" class="draw-scope"></select>
+        <button data-role="draw" class="btn btn-primary draw-btn" type="button"><span aria-hidden="true">🎯</span> <span data-role="draw-text">여행지 뽑기</span></button>
+      </section>
+      <footer class="attribution">
+        지도: 통계청 SGIS 행정동 경계(공공누리 제1유형), 가공
+        <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">vuski/admdongkor</a>
+        (CC BY 4.0)
+      </footer>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

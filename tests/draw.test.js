@@ -74,3 +74,15 @@ describe('범위 순서', () => {
     expect(listScopes(rs, { order: ['41', '12'] }).map((s) => s.id)).toEqual([SCOPE_ALL, '41', '12', '30', '50']);
   });
 });
+
+describe('특별·광역시 범위', () => {
+  it('실제 데이터: 광역시는 따로 묶이고 도 범위에서는 빠진다', () => {
+    const { activeRegions } = loadMapData();
+    const scopes = listScopes(activeRegions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
+    expect(scopes.at(-1)).toMatchObject({ id: 'metro', label: '특별·광역시', count: 8 });
+    expect(scopes.some((s) => s.id === '11')).toBe(false);
+    const jeonnam = filterCandidates(activeRegions, { scope: '12' }).map((r) => r.label);
+    expect(jeonnam).not.toContain('광주');
+    expect(filterCandidates(activeRegions, { scope: 'metro' }).map((r) => r.label)).toContain('광주');
+  });
+});

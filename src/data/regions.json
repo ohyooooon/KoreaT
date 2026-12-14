@@ -8,7 +8,8 @@
    "type": "시",
    "sido": "11",
    "sidoName": "서울특별시",
-   "sidoShort": "서울"
+   "sidoShort": "서울",
+   "metro": true
   },
   {
    "code": "12110",
@@ -62,7 +63,8 @@
    "type": "시",
    "sido": "12",
    "sidoName": "전남광주통합특별시",
-   "sidoShort": "전남광주"
+   "sidoShort": "전남광주",
+   "metro": true
   },
   {
    "code": "12710",
@@ -224,7 +226,8 @@
    "type": "시",
    "sido": "26",
    "sidoName": "부산광역시",
-   "sidoShort": "부산"
+   "sidoShort": "부산",
+   "metro": true
   },
   {
    "code": "27000",
@@ -233,7 +236,8 @@
    "type": "시",
    "sido": "27",
    "sidoName": "대구광역시",
-   "sidoShort": "대구"
+   "sidoShort": "대구",
+   "metro": true
   },
   {
    "code": "28000",
@@ -242,7 +246,8 @@
    "type": "시",
    "sido": "28",
    "sidoName": "인천광역시",
-   "sidoShort": "인천"
+   "sidoShort": "인천",
+   "metro": true
   },
   {
    "code": "30000",
@@ -251,7 +256,8 @@
    "type": "시",
    "sido": "30",
    "sidoName": "대전광역시",
-   "sidoShort": "대전"
+   "sidoShort": "대전",
+   "metro": true
   },
   {
    "code": "31000",
@@ -260,7 +266,8 @@
    "type": "시",
    "sido": "31",
    "sidoName": "울산광역시",
-   "sidoShort": "울산"
+   "sidoShort": "울산",
+   "metro": true
   },
   {
    "code": "36110",
@@ -269,7 +276,8 @@
    "type": "시",
    "sido": "36",
    "sidoName": "세종특별자치시",
-   "sidoShort": "세종"
+   "sidoShort": "세종",
+   "metro": true
   },
   {
    "code": "41110",
