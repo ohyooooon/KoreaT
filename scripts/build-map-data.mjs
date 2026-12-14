@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mapshaper from 'mapshaper';
+import { TRAVEL_AREAS } from './travelAreas.mjs';
 import { SOURCE_URL, SOURCE_VERSION, SIMPLIFY_PERCENT, QUANTIZATION, SIDO_SHORT, GU_PREFIX, METRO_MODE, METRO_CITY } from './mapDataConfig.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,7 +35,7 @@ export function toRegion({ sgg, sggnm, sido, sidonm }) {
   const name = m ? m[1] : sggnm;
   const code = m ? `${sgg.slice(0, 4)}0` : sgg;
   const type = name.endsWith('군') ? '군' : name.endsWith('구') ? '구' : '시';
-  const merge = METRO_MODE === 'all' ? type !== '시' : METRO_MODE === 'city' && type === '구';
+  const merge = METRO_MODE === 'all' || METRO_MODE === 'area' ? type !== '시' : METRO_MODE === 'city' && type === '구';
   // 전남광주통합특별시(12)의 군은 옛 전라남도 군이므로 합치지 않는다
   if (merge && METRO_CITY[sido] && !(sido === '12' && type === '군')) {
     const c = METRO_CITY[sido];
@@ -45,11 +46,22 @@ export function toRegion({ sgg, sggnm, sido, sidonm }) {
   return { code, name, label, type, sido, sidoName: sidonm };
 }
 
+// 'area' 모드: 지역 코드 → 권역 정보
+const areaOf = new Map();
+for (const [name, codes] of TRAVEL_AREAS) for (const c of codes) areaOf.set(c, { code: codes[0], name, members: codes });
+
+function toArea(r) {
+  const a = areaOf.get(r.code);
+  if (!a) throw new Error(`권역에 없는 지역: ${r.code} ${r.label}`);
+  return { code: a.code, name: a.name, label: a.name, type: '권역', sido: r.sido, sidoName: r.sidoName };
+}
+
 async function main() {
   const raw = await loadRaw();
   const regions = new Map();
   for (const f of raw.features) {
-    const r = toRegion(f.properties);
+    let r = toRegion(f.properties);
+    if (METRO_MODE === 'area') r = toArea(r);
     regions.set(r.code, r);
     f.properties = { code: r.code };
   }

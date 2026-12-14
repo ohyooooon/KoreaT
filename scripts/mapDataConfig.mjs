@@ -23,6 +23,7 @@ export const GU_PREFIX = { '12': '광주' };
 //  'gu'   : 자치구·군을 각각 한 지역으로 (약 230칸)
 //  'city' : 자치구는 도시 하나로 합치고, 군(강화·기장·달성 등)은 따로 (약 170칸)
 //  'all'  : 자치구와 군을 모두 도시 하나로 (약 160칸)
+//  'area' : 'all' 기준 지역을 여행 권역으로 묶음 (scripts/travelAreas.mjs)
 export const METRO_MODE = process.env.METRO_MODE ?? 'gu';
 // 'city'·'all' 모드에서 자치구를 합친 지역의 코드와 이름. 시도 코드 기준.
 export const METRO_CITY = {
