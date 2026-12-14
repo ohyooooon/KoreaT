@@ -19,6 +19,10 @@ export const drawConfig = {
   shuffleEndIntervalMs: 220,
   // 2차 뽑기(시 → 읍·면·동) 연출 시간 (ms)
   subShuffleMs: 1200,
+  // 2차 뽑기 확대: 시·군을 화면에 꽉 차게 (fill = 화면에서 차지할 비율)
+  subFocus: { maxZoom: 30, fill: 0.94 },
+  // 2차 뽑기 결과: 뽑힌 읍·면·동으로 한 번 더 확대 (주변이 조금 보이게)
+  subResultFocus: { maxZoom: 40, fill: 0.45 },
   // 연출 종류 (ui/draw/effects의 키): 'dart' | 'blink'
   effect: 'dart',
   subEffect: 'dart',

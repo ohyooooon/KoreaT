@@ -117,17 +117,18 @@ body {
 }
 
 /* 읍·면·동 (2차 뽑기) */
+/* 바탕(시 전체 주황) 위에 흰색을 넉넉히 덮어 연하게 하고, 깜빡임·결과는 진한 주황으로 대비를 준다 */
 .sub-area {
-  fill: rgb(255 255 255 / 0.55);
+  fill: rgb(255 255 255 / 0.72);
   stroke: #c2410c;
-  stroke-width: calc(0.4px / var(--zoom-k));
-  stroke-opacity: 0.6;
+  stroke-width: calc(0.5px / var(--zoom-k));
+  stroke-opacity: 0.55;
 }
-.sub-area.is-flash { fill: var(--flash); }
+.sub-area.is-flash { fill: #f97316; stroke-opacity: 1; }
 .sub-area.is-picked {
-  fill: var(--selected);
+  fill: #ea580c;
   stroke: #7c2d12;
-  stroke-width: calc(1.4px / var(--zoom-k));
+  stroke-width: calc(1.6px / var(--zoom-k));
   stroke-opacity: 1;
 }
 

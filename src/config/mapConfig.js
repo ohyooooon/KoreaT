@@ -10,7 +10,7 @@ export const mapConfig = {
   padding: 12,
   // 확대 범위 (핀치·휠)
   minZoom: 1,
-  maxZoom: 12,
+  maxZoom: 40, // 2차 뽑기에서 서울 같은 큰 도시의 작은 동네까지 확대하려면 넉넉해야 한다
   // 지역을 탭했을 때 그 지역으로 확대하는 배율 상한
   focusMaxZoom: 6,
   // 확대·이동 애니메이션 시간 (ms)

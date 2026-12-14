@@ -106,8 +106,9 @@ export function createDrawBar(container, { regions, mapView, overlay, onResult, 
         avoidRepeat: drawConfig.avoidRepeat,
       });
       if (!dong) return;
-      mapView.select(region.code, { zoomTo: true });
+      mapView.select(region.code);
       mapView.showSubAreas(dongs.featuresOf(region.code));
+      mapView.focus(region.code, drawConfig.subFocus); // 시·군을 화면에 꽉 차게
       await getEffect(drawConfig.subEffect)({
         mapView,
         overlay,
@@ -120,6 +121,7 @@ export function createDrawBar(container, { regions, mapView, overlay, onResult, 
       lastSubCode = dong.code;
       mapView.setSubClass(dong.code, 'is-picked', true);
       mapView.showSubLabel(dong.code, dong.name);
+      mapView.focusMany([dong.code], { ...drawConfig.subResultFocus, sub: true }); // 뽑힌 동네로 더 확대
       onSubResult(region, dong);
     } finally {
       setBusy(false);

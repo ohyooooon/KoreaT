@@ -198,13 +198,14 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     onSelect(code ? regionIndex.get(code) ?? null : null);
   }
 
-  function focus(code) {
-    focusMany([code]);
+  function focus(code, opts) {
+    focusMany([code], opts);
   }
 
   // 여러 지역을 감싸는 범위로 확대 (뽑기 범위 보여 주기 등)
-  function focusMany(codes) {
-    const entries = codes.map((c) => pathByCode.get(c)).filter(Boolean);
+  // opts.maxZoom: 확대 상한, opts.fill: 화면에서 차지할 비율, opts.sub: 읍·면·동 코드면 true
+  function focusMany(codes, { maxZoom = mapConfig.focusMaxZoom, fill = 0.8, sub = false } = {}) {
+    const entries = codes.map((c) => (sub ? subByCode : pathByCode).get(c)).filter(Boolean);
     if (!entries.length) return;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const { feature } of entries) {
@@ -212,10 +213,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
       x0 = Math.min(x0, a); y0 = Math.min(y0, b);
       x1 = Math.max(x1, c); y1 = Math.max(y1, d);
     }
-    const k = Math.min(
-      mapConfig.focusMaxZoom,
-      0.8 / Math.max((x1 - x0) / width, (y1 - y0) / height),
-    );
+    const k = Math.min(maxZoom, fill / Math.max((x1 - x0) / width, (y1 - y0) / height));
     const t = zoomIdentity
       .translate(width / 2, height / 2)
       .scale(Math.max(mapConfig.minZoom, k))
