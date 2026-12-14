@@ -20,6 +20,7 @@ npm install          # 의존성 설치
 npm run data:map     # 행정구역 경계 → src/data/ 재생성 (METRO_MODE=gu|city|all)
 npm run dev          # 로컬 개발 서버
 npm run build        # 프로덕션 빌드
+npm run build:single # HTML 파일 하나로 빌드 (dist-single/index.html, 서버 없이 바로 열림)
 npm run test         # Vitest
 npx supabase db push # supabase/migrations 적용
 ```
