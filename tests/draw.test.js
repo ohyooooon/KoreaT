@@ -127,3 +127,17 @@ describe('draw pool', () => {
     expect(r.candidates).toHaveLength(1);
   });
 });
+
+describe('안 간 곳만 뽑기 (excludeCodes)', () => {
+  it('다녀온 곳은 후보에서 빠진다', () => {
+    for (let i = 0; i < 50; i++) {
+      const { region } = draw(R, { method: 'weighted', scope: '41', excludeCodes: ['41110'] });
+      expect(region.code).toBe('41130');
+    }
+  });
+  it('범위 안을 모두 다녀왔으면 결과 없음', () => {
+    const { region, pool } = draw(R, { method: 'weighted', scope: '41', excludeCodes: ['41110', '41130'] });
+    expect(region).toBeNull();
+    expect(pool).toHaveLength(0);
+  });
+});

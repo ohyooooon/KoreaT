@@ -73,8 +73,14 @@
         </button>
       </section>
       <section id="draw-bar" class="draw-bar">
-        <label class="visually-hidden" for="draw-scope">뽑기 범위</label>
-        <select id="draw-scope" data-role="scope" class="draw-scope"></select>
+        <!-- 안 간 곳만 뽑기: 켜면 다녀온 곳은 후보에서 뺀다 -->
+        <label class="draw-option">
+          <input data-role="only-unvisited" class="switch" type="checkbox" role="switch" />
+          <span>안 간 곳만 뽑기</span>
+        </label>
+        <button id="draw-scope" data-role="scope" class="draw-scope" type="button" aria-haspopup="dialog">
+          <span data-role="scope-label">전국</span>
+        </button>
         <button data-role="draw" class="btn btn-primary draw-btn" type="button"><span data-role="draw-text">여행지 뽑기</span></button>
       </section>
       <footer class="attribution">
@@ -84,6 +90,12 @@
       </footer>
     </div>
     <script type="module" src="/src/main.js"></script>
+    <!-- 뽑기 범위 시트 -->
+    <dialog id="scope-sheet" class="bottom-sheet scope-sheet" aria-labelledby="scope-title">
+      <h2 id="scope-title">뽑기 범위</h2>
+      <div data-role="groups" class="scope-groups"></div>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
     <!-- 로그인 시트 -->
     <dialog id="login-sheet" class="bottom-sheet" aria-labelledby="login-title">
       <h2 id="login-title">로그인</h2>

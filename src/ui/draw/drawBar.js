@@ -6,49 +6,44 @@ import { listScopes, SCOPE_ALL, SCOPE_GROUPS } from '../../core/draw/scope.js';
 import { loadSetting, saveSetting } from '../../core/storage/local.js';
 import { loadDongs } from '../../core/map/dongs.js';
 import { getEffect } from './effects/index.js';
+import { createScopePicker } from './scopePicker.js';
 
 const SCOPE_KEY = 'drawScope';
+const ONLY_UNVISITED_KEY = 'drawOnlyUnvisited';
 
 /**
  * @param {HTMLElement} container #draw-bar
- * @param {{ regions: object[], mapView: object, overlay: HTMLElement, getVisited?: () => Set<string>, onResult: (region) => void, onSubResult?: (region, dong) => void, onDraw?: (draw) => void }} opts
+ * @param {{ regions: object[], mapView: object, overlay: HTMLElement, getVisited?: () => Set<string>, onResult: (region) => void, onSubResult?: (region, dong) => void, onDraw?: (draw) => void, onEmpty?: (scopeLabel) => void }} opts
  *   overlay: 연출(다트 등)을 그릴 지도 위 레이어
  *   getVisited: 다녀온 지역 코드 (안 간 곳 우선 뽑기용)
+ *   onEmpty: '안 간 곳만'인데 범위 안이 모두 다녀온 곳일 때
  *   onDraw: 뽑기 하나가 끝날 때마다 { regionCode, dongCode, method, scope } (이력 저장용)
  */
-export function createDrawBar(container, { regions, mapView, overlay, getVisited = () => new Set(), onResult, onSubResult = () => {}, onDraw = () => {} }) {
-  const selectEl = container.querySelector('[data-role="scope"]');
+export function createDrawBar(container, { regions, mapView, overlay, getVisited = () => new Set(), onResult, onSubResult = () => {}, onDraw = () => {}, onEmpty = () => {} }) {
   const button = container.querySelector('[data-role="draw"]');
   const buttonText = container.querySelector('[data-role="draw-text"]');
+  const onlyUnvisited = container.querySelector('[data-role="only-unvisited"]');
+  // 안 간 곳만 뽑기 (UI 설정이라 localStorage에 기억)
+  onlyUnvisited.checked = loadSetting(ONLY_UNVISITED_KEY, drawConfig.onlyUnvisitedDefault);
+  onlyUnvisited.addEventListener('change', () => saveSetting(ONLY_UNVISITED_KEY, onlyUnvisited.checked));
 
   const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
-  // 전체 / 도 / 광역시 묶음 제목(optgroup) 아래에 넣는다 (모든 항목이 같은 들여쓰기)
-  const groups = new Map();
-  for (const s of scopes) {
-    let parent = selectEl;
-    if (s.group) {
-      if (!groups.has(s.group)) {
-        const og = document.createElement('optgroup');
-        og.label = SCOPE_GROUPS[s.group];
-        selectEl.appendChild(og);
-        groups.set(s.group, og);
-      }
-      parent = groups.get(s.group);
-    }
-    const opt = document.createElement('option');
-    opt.value = s.id;
-    opt.textContent = s.label;
-    parent.appendChild(opt);
-  }
+  // 전체 / 도 / 광역시 묶음별로 시트에서 고른다 (scopePicker.js)
   const saved = loadSetting(SCOPE_KEY, SCOPE_ALL);
-  selectEl.value = scopes.some((s) => s.id === saved) ? saved : SCOPE_ALL;
   // 고른 도를 지도에 테두리로 보여 준다
-  const showScope = () => mapView.setScopeOutline(selectEl.value === SCOPE_ALL ? null : selectEl.value);
-  showScope();
-  selectEl.addEventListener('change', () => {
-    saveSetting(SCOPE_KEY, selectEl.value);
-    showScope();
+  const showScope = () => mapView.setScopeOutline(picker.value === SCOPE_ALL ? null : picker.value);
+  const picker = createScopePicker({
+    trigger: container.querySelector('[data-role="scope"]'),
+    dialog: document.querySelector('#scope-sheet'),
+    scopes,
+    groupLabels: SCOPE_GROUPS,
+    value: scopes.some((s) => s.id === saved) ? saved : SCOPE_ALL,
+    onChange: (id) => {
+      saveSetting(SCOPE_KEY, id);
+      showScope();
+    },
   });
+  showScope();
 
   let lastCode = null;
   let lastSubCode = null;
@@ -61,30 +56,35 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
   function setBusy(on) {
     busy = on;
     button.disabled = on;
-    selectEl.disabled = on;
+    picker.setDisabled(on);
+    onlyUnvisited.disabled = on;
   }
 
   async function run() {
     if (busy) return;
     const { region, candidates, pool } = draw(regions, {
       method: drawConfig.defaultMethod,
-      scope: selectEl.value,
+      scope: picker.value,
+      excludeCodes: onlyUnvisited.checked ? [...getVisited()] : [],
       lastCode,
       avoidRepeat: drawConfig.avoidRepeat,
       weightOf: preferUnseen({ visited: getVisited(), recent, weights: drawConfig.weights }),
     });
-    if (!region) return;
+    if (!region) {
+      if (onlyUnvisited.checked) onEmpty(picker.label);
+      return;
+    }
     // 서울처럼 한 칸뿐인 범위: 같은 곳만 나오므로 바로 읍면동 뽑기
     if (pool.length === 1) {
       lastCode = region.code;
-      onDraw({ regionCode: region.code, dongCode: null, method: drawConfig.defaultMethod, scope: selectEl.value });
+      onDraw({ regionCode: region.code, dongCode: null, method: drawConfig.defaultMethod, scope: picker.value });
       onResult(region);
       await runSub(region);
       return;
     }
     setBusy(true);
     mapView.select(null);
-    if (selectEl.value === SCOPE_ALL) mapView.resetZoom();
+    if (picker.value === SCOPE_ALL) mapView.resetZoom();
     else mapView.focusMany(candidates.map((r) => r.code));
     try {
       await getEffect(drawConfig.effect)({
@@ -101,7 +101,7 @@ export function createDrawBar(container, { regions, mapView, overlay, getVisited
     lastCode = region.code;
     lastSubCode = null;
     recent = pushRecent(recent, region.code, drawConfig.recentSize);
-    onDraw({ regionCode: region.code, dongCode: null, method: drawConfig.defaultMethod, scope: selectEl.value });
+    onDraw({ regionCode: region.code, dongCode: null, method: drawConfig.defaultMethod, scope: picker.value });
     mapView.select(region.code, { zoomTo: true });
     onResult(region);
   }

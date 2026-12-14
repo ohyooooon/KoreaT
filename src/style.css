@@ -265,13 +265,60 @@ body {
 
 .draw-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 10px 12px 4px;
 }
-/* 범위 드롭다운: 숫자 없이 짧게, ∨를 글자 가까이 */
+/* 안 간 곳만 뽑기 스위치: 뽑기 버튼 줄 위 한 줄. 누르는 영역은 줄 전체 높이 44px */
+.draw-option {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  margin: -6px 0 -4px;
+  padding: 0 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  background: #d1d5db;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 0.18s;
+}
+.switch:checked { background: var(--selected); }
+.switch:checked::after { transform: translateX(16px); }
+.switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.switch:disabled { opacity: 0.6; }
+/* 범위 버튼: 누르면 범위 시트가 열린다. 숫자 없이 짧게, ∨를 글자 가까이 */
 .draw-scope {
   flex: none;
   width: auto;
+  min-width: 96px;
+  text-align: left;
   min-height: var(--touch);
   padding: 0 34px 0 14px;
   border: 1px solid #d1d5db;
@@ -385,14 +432,43 @@ body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(150px + env(safe-area-inset-bottom));
+  top: calc(84px + env(safe-area-inset-top)); /* 헤더 바로 아래 (하단 패널을 가리지 않게) */
   z-index: 20;
+  text-align: center;
+  width: max-content;
   max-width: calc(100% - 32px);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 14px;
   background: rgb(31 41 55 / 0.92);
   color: #fff;
   font-size: 0.9rem;
   transform: translateX(-50%);
 }
 .toast[hidden] { display: none; }
+
+/* 뽑기 범위 시트: 묶음 제목과 선택 버튼 모두 가운데 정렬 */
+.scope-sheet h2 { text-align: center; }
+.scope-groups { display: flex; flex-direction: column; gap: 14px; }
+.scope-group h3 {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.scope-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.scope-chip {
+  width: 72px;
+  min-height: var(--touch);
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f9fafb;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.scope-chip[aria-pressed='true'] { background: var(--selected); border-color: var(--selected); color: #fff; }
+.scope-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

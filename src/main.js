@@ -99,6 +99,7 @@ drawBar = createDrawBar(document.querySelector('#draw-bar'), {
     drawBar.setRetry(true);
     mapView.setDim(true);
   },
+  onEmpty: (scopeLabel) => showToast(`${scopeLabel} 지역은 모두 다녀왔어요. 스위치를 끄면 다시 뽑을 수 있어요`),
   // 뽑기 이력 저장 (로그인했을 때만 실제로 남음). 실패해도 뽑기는 그대로
   onDraw: (draw) => {
     recordDraw(draw).catch(() => {});
