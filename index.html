@@ -63,6 +63,11 @@
             <h2 data-role="title"></h2>
             <p data-role="sub" class="muted"></p>
           </div>
+          <!-- 후기 보기: 말풍선 + 개수 -->
+          <button data-role="reviews" class="btn-reviews" type="button" aria-label="후기 보기">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.2 3.2c-.3.2-.8 0-.8-.4V16.5h-.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round" /></svg>
+            <span data-role="review-count"></span>
+          </button>
           <button data-role="visit" class="btn-round btn-flag" type="button" aria-pressed="false" aria-label="다녀온 곳으로 체크" title="다녀온 곳 체크">
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#flag" /></svg>
           </button>
@@ -99,6 +104,48 @@
       <h2 id="scope-title">뽑기 범위</h2>
       <div data-role="groups" class="scope-groups"></div>
       <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 후기 목록 시트 -->
+    <dialog id="review-list-sheet" class="bottom-sheet review-sheet" aria-labelledby="review-list-title">
+      <div class="review-sheet-head">
+        <h2 id="review-list-title" data-role="title"></h2>
+        <button data-role="write" class="btn btn-primary btn-write" type="button">후기 남기기</button>
+      </div>
+      <p data-role="preview-note" class="fine-print" hidden>미리보기에서는 새로고침하면 후기가 사라져요</p>
+      <div data-role="list" class="review-list"></div>
+      <p data-role="empty" class="review-empty" hidden>아직 후기가 없어요. 첫 후기를 남겨 보세요</p>
+      <button data-role="more" class="btn btn-outline" type="button" hidden>더 보기</button>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 후기 쓰기, 고치기 시트 -->
+    <dialog id="review-form-sheet" class="bottom-sheet" aria-labelledby="review-form-title">
+      <form data-role="form" novalidate>
+        <h2 id="review-form-title" data-role="title"></h2>
+        <p class="review-form-region"><span data-role="region"></span></p>
+        <div data-role="place-row" class="review-place-row" hidden>
+          <span data-role="place"></span>
+          <button data-role="place-clear" class="btn-round btn-place-clear" type="button" aria-label="읍면동 빼기">✕</button>
+        </div>
+        <label class="field-label" for="review-date">방문 날짜</label>
+        <input id="review-date" data-role="date" class="text-input" type="date" required />
+        <label class="field-label" for="review-content">좋았던 점</label>
+        <textarea id="review-content" data-role="content" class="text-input text-area" rows="5" placeholder="어디가 좋았는지, 무엇을 먹었는지 들려주세요" aria-describedby="review-help review-error"></textarea>
+        <div class="review-form-foot">
+          <p id="review-help" class="fine-print">연락처나 주소 같은 개인정보는 적지 말아 주세요</p>
+          <span data-role="counter" class="review-counter" aria-live="polite"></span>
+        </div>
+        <p id="review-error" data-role="error" class="form-error" role="alert" hidden></p>
+        <button data-role="submit" class="btn btn-primary btn-block" type="submit">올리기</button>
+      </form>
+      <form method="dialog"><button class="btn btn-text" value="cancel">닫기</button></form>
+    </dialog>
+    <!-- 확인 시트 (지우기 등) -->
+    <dialog id="confirm-sheet" class="bottom-sheet" aria-labelledby="confirm-message">
+      <h2 id="confirm-message" data-role="message"></h2>
+      <form method="dialog" class="sheet-actions">
+        <button class="btn btn-outline" value="cancel">취소</button>
+        <button data-role="ok" class="btn btn-primary btn-confirm-ok" value="ok">확인</button>
+      </form>
     </dialog>
     <!-- 로그인 시트 -->
     <dialog id="login-sheet" class="bottom-sheet" aria-labelledby="login-title">

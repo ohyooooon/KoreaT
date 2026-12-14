@@ -13,6 +13,7 @@
    - `20261214000000_profiles.sql` (닉네임)
    - `20261214010000_visits_draws.sql` (다녀온 곳, 뽑기 이력)
    - `20261214020000_draws_gu_code.sql` (광역시 구 뽑기 이력)
+   - `20261214030000_reviews.sql` (후기)
    (CLI를 쓰면 `npx supabase link --project-ref <ref>` 뒤 `npx supabase db push`)
 4. Authentication → URL Configuration
    - Site URL: `https://<도메인>`

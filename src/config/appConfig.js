@@ -19,4 +19,13 @@ export const appConfig = {
     animals: ['수달', '고래', '두루미', '너구리', '다람쥐', '고양이', '펭귄', '여우', '부엉이', '거북이', '판다', '알파카'],
     suffixDigits: 4,
   },
+  // 후기 (5단계). 글자 수와 작성 빈도는 supabase/migrations의 reviews 제약, 트리거와 같게 맞춘다.
+  review: {
+    contentMin: 5,
+    contentMax: 500,
+    pageSize: 20,
+    rateLimitSeconds: 30,
+    // 방문 날짜로 고를 수 있는 가장 이른 날
+    minVisitDate: '1950-01-01',
+  },
 };

@@ -8,7 +8,7 @@ import { drawConfig } from '../../config/drawConfig.js';
 // 다른 지역 다시 뽑기는 바로 아래 뽑기 바의 버튼이 맡는다 (같은 일을 하는 버튼을 두 개 두지 않음).
 const BADGE = { select: '', drawn: '뽑기 결과', sub: '읍면동 뽑기 결과', gu: '구 뽑기 결과' };
 
-export function createRegionPanel(container, { onClose = () => {}, onSubDraw = () => {}, onToggleVisit = () => {} } = {}) {
+export function createRegionPanel(container, { onClose = () => {}, onSubDraw = () => {}, onToggleVisit = () => {}, onOpenReviews = () => {}, onShow = () => {} } = {}) {
   container.hidden = true;
   const $ = (role) => container.querySelector(`[data-role="${role}"]`);
   const title = $('title');
@@ -17,16 +17,20 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
   const subDraw = $('sub-draw');
   const subDrawText = $('sub-draw-text');
   const subRedraw = $('sub-redraw');
+  const reviews = $('reviews'); // 후기 보기 (말풍선 + 개수)
+  const reviewCount = $('review-count');
   const visit = $('visit'); // 깃발 토글: 꽂으면 다녀온 곳
 
   let current = null;
   let visited = false;
   // 광역시: 지금 보이는 구 (구 결과, 또는 구 안에서 뽑은 동의 구). 있으면 '동 뽑기'는 이 구 안에서
   let currentGu = null;
+  let currentDong = null; // 뽑힌 읍면동(또는 구). 후기 쓰기에 미리 채운다
 
   $('close').addEventListener('click', onClose);
   subDraw.addEventListener('click', () => current && onSubDraw(current, currentGu));
   subRedraw.addEventListener('click', () => current && onSubDraw(current, null));
+  reviews.addEventListener('click', () => current && onOpenReviews(current, currentDong));
   visit.addEventListener('click', () => {
     if (!current) return;
     onToggleVisit(current, !visited);
@@ -48,6 +52,9 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
       }
       current = region;
       visited = isVisited;
+      currentDong = mode === 'sub' ? dong : null;
+      reviewCount.textContent = '';
+      reviews.setAttribute('aria-label', `${region.label} 후기 보기`);
       // 부제는 주소처럼 위 단위부터: '강원특별자치도', '서울특별시 송파구', '경기도 수원시 장안구'
       if (mode === 'sub' && dong) {
         title.textContent = dong.name;
@@ -78,6 +85,7 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
       container.classList.toggle('is-drawn', mode !== 'select');
       renderVisit();
       container.hidden = false;
+      onShow(region); // 후기 개수 불러오기 등
     },
     setVisited(on) {
       // 깃발을 꽂을 때 지도 깃발과 같은 효과 (CSS .is-planting, 움직임 줄이기 설정이면 꺼짐)
@@ -86,6 +94,12 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
       if (on && !visited) requestAnimationFrame(() => icon.classList.add('is-planting'));
       visited = on;
       renderVisit();
+    },
+    // 후기 개수 (서버에서 늦게 온다. 그 사이 다른 지역으로 바뀌었으면 무시)
+    setReviewCount(code, n) {
+      if (current?.code !== code) return;
+      reviewCount.textContent = String(n); // 말풍선 옆 숫자만 (좁은 화면에서 부제가 줄바꿈되지 않게)
+      reviews.setAttribute('aria-label', `${current.label} 후기 ${n}개 보기`);
     },
     current: () => current,
   };

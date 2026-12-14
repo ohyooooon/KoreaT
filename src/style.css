@@ -497,3 +497,56 @@ body {
 }
 .scope-chip[aria-pressed='true'] { background: var(--selected); border-color: var(--selected); color: #fff; }
 .scope-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* 패널의 후기 버튼: 말풍선 + 개수 */
+.btn-reviews {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-reviews svg { color: var(--muted); }
+.btn-reviews span:empty { display: none; }
+.btn-reviews:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* 후기 목록 시트: 화면 높이의 85%까지, 목록만 스크롤 */
+.review-sheet[open] { max-height: 85dvh; }
+.review-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.btn-write { min-height: var(--touch); padding: 0 14px; font-weight: 700; }
+.review-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; flex: 1; overscroll-behavior: contain; }
+.review-card { padding: 12px 14px; border: 1px solid #efece6; border-radius: 14px; background: #fcfbf8; }
+.review-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.review-author { font-size: 0.95rem; }
+.review-date { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.review-place { margin: 4px 0 0; font-size: 0.82rem; font-weight: 600; color: #9a3412; }
+.review-place[hidden] { display: none; }
+.review-content { margin: 6px 0 0; font-size: 0.95rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-edited { margin: 4px 0 0; font-size: 0.75rem; color: var(--muted); }
+.review-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.btn-small { min-height: 36px; padding: 0 12px; font-size: 0.85rem; position: relative; }
+.btn-small::before { content: ''; position: absolute; inset: -4px 0; }
+.review-empty { margin: 16px 0; text-align: center; color: var(--muted); font-size: 0.95rem; }
+.review-empty[hidden] { display: none; }
+
+/* 후기 쓰기 */
+.review-form-region { margin: -6px 0 0; font-weight: 700; color: var(--muted); }
+.review-place-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 0 14px; border-radius: 12px; background: #fff3e6; color: #9a3412; font-weight: 600; }
+.review-place-row[hidden] { display: none; }
+.btn-place-clear { border: 0; background: transparent; color: #9a3412; }
+.field-label { margin-bottom: -6px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+.text-area { min-height: 120px; padding: 12px 14px; line-height: 1.5; resize: vertical; font-family: inherit; }
+.review-form-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: -6px; }
+.review-form-foot .fine-print { text-align: left; }
+.review-counter { flex: none; font-size: 0.78rem; color: var(--muted); }
+.btn-confirm-ok { flex: 1; min-height: 48px; font-weight: 700; }

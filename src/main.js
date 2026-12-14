@@ -9,6 +9,9 @@ import { createRegionPanel } from './ui/map/regionPanel.js';
 import { createDrawBar } from './ui/draw/drawBar.js';
 import { createAuthController } from './ui/auth/authController.js';
 import { createToast } from './ui/common/toast.js';
+import { createReviewSheets } from './ui/review/reviewSheets.js';
+import { countReviews } from './core/api/reviews.js';
+import { loadDongs } from './core/map/dongs.js';
 
 const { features, regionIndex, activeRegions, outlines, gus } = loadMapData();
 const activeCodes = new Set(activeRegions.map((r) => r.code));
@@ -57,17 +60,42 @@ const auth = createAuthController({
   onSessionChange: reloadUserData,
   // 로그인 전에 하려던 동작을 돌아와서 마저 한다
   onResume: (action) => {
-    if (action.type === 'visit' && activeCodes.has(action.regionCode)) {
-      const region = regionIndex.get(action.regionCode);
-      mapView.select(region.code, { zoomTo: true });
-      applyVisit(region, action.on);
-    }
+    if (!activeCodes.has(action.regionCode)) return;
+    const region = regionIndex.get(action.regionCode);
+    mapView.select(region.code, { zoomTo: true });
+    if (action.type === 'visit') applyVisit(region, action.on);
+    if (action.type === 'review') reviewSheets.openForm({ region, dongCode: action.dongCode ?? null });
   },
 });
+
+// 후기 (5단계). 쓰기는 로그인 필요, 보기는 누구나
+const reviewSheets = createReviewSheets({
+  requireLogin: (action) => auth.guard.requireLogin(action),
+  // 읍면동(10자리) 또는 광역시 구(5자리) 코드 → '성동구 응봉동', '성동구'
+  dongName: async (regionCode, code) => {
+    const dongs = await loadDongs();
+    const items = code.length === 5 ? dongs.guItemsOf(regionCode) : dongs.itemsOf(regionCode);
+    return items.find((d) => d.code === code)?.label ?? '';
+  },
+  onChanged: (regionCode, change) => {
+    refreshReviewCount(regionCode);
+    // 후기를 남긴 곳은 다녀온 곳으로 체크 (아직이면)
+    if (change === 'created' && !visits.has(regionCode)) applyVisit(regionIndex.get(regionCode), true);
+  },
+  showToast,
+});
+
+function refreshReviewCount(code) {
+  countReviews(code)
+    .then((n) => panel.setReviewCount(code, n))
+    .catch(() => {});
+}
 
 const panel = createRegionPanel(document.querySelector('#region-panel'), {
   onClose: () => mapView.select(null),
   onSubDraw: (region, gu) => drawBar.runSub(region, gu),
+  onOpenReviews: (region, dong) => reviewSheets.openList(region, dong),
+  onShow: (region) => refreshReviewCount(region.code),
   onToggleVisit: (region, on) => {
     // 방문 체크는 로그인 필요 (SPEC 5-1). 막히면 로그인 창이 뜨고, 돌아와서 onResume으로 이어 한다.
     if (!auth.guard.requireLogin({ type: 'visit', regionCode: region.code, on })) return;
