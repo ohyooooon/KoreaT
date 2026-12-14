@@ -10,7 +10,7 @@ const DART_SVG = `<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="t
   <path d="M12 12 L28 28" stroke="#9ca3af" stroke-width="3" stroke-linecap="round"/>
   <path d="M23.2 28.8 L28.8 23.2 L46.8 41.2 L41.2 46.8 Z" fill="#ff8a3d" stroke="#b45309" stroke-width="1"/>
   <path d="M44 44 L55 55" stroke="#374151" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M52 52 L69 47 L60 60 Z M52 52 L47 69 L60 60 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>
+  <path d="M52 52 L69 47 L60 60 Z M52 52 L47 69 L60 60 Z" fill="#15803d" stroke="#14532d" stroke-width="1"/>
 </svg>`;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

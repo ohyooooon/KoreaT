@@ -24,11 +24,11 @@
         <svg class="flag-icon flag-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#flag" /></svg>
         <span data-role="visited"></span>
       </p>
+      <button id="reset-zoom" class="btn-chip btn-float" type="button">전체 지도 이동</button>
     </header>
     <main class="map-wrap">
       <div id="map" class="map"></div>
       <div id="fx" class="fx-layer" aria-hidden="true"></div>
-      <button id="reset-zoom" class="btn-chip btn-float" type="button">전체 지도 이동</button>
     </main>
     <div class="sheet">
       <section id="region-panel" class="region-panel" aria-live="polite">
@@ -44,13 +44,13 @@
           <button data-role="close" class="btn-round btn-close" type="button" aria-label="닫기">✕</button>
         </div>
         <button data-role="sub-draw" class="btn btn-sub-draw" type="button">
-          <span aria-hidden="true">🎯</span> <span data-role="sub-draw-text">읍·면·동까지 뽑기</span>
+          <span data-role="sub-draw-text">읍·면·동까지 뽑기</span>
         </button>
       </section>
       <section id="draw-bar" class="draw-bar">
         <label class="visually-hidden" for="draw-scope">뽑기 범위</label>
         <select id="draw-scope" data-role="scope" class="draw-scope"></select>
-        <button data-role="draw" class="btn btn-primary draw-btn" type="button"><span aria-hidden="true">🎯</span> <span data-role="draw-text">여행지 뽑기</span></button>
+        <button data-role="draw" class="btn btn-primary draw-btn" type="button"><span data-role="draw-text">여행지 뽑기</span></button>
       </section>
       <footer class="attribution">
         지도: 통계청 SGIS 행정동 경계(공공누리 제1유형), 가공
