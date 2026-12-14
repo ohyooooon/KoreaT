@@ -22,9 +22,11 @@ function div(className) {
   return el;
 }
 
+// 위치는 transform이 아니라 translate 속성으로 둔다.
+// transform에 두면 고정 효과(scale 애니메이션)가 이동 거리까지 키워서 조준경이 엉뚱한 곳으로 튄다 (2026-12-14 수정).
 function moveTo(el, p, ms) {
-  el.style.transition = `transform ${ms}ms ease-out`;
-  el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+  el.style.transition = `translate ${ms}ms ease-out`;
+  el.style.translate = `${p.x}px ${p.y}px`;
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -78,7 +80,7 @@ function aim({ reticle, codes, point, setClass, targetPt, target, cfg, random })
       const ox = amp * (Math.sin(now / 83) + 0.6 * Math.sin(now / 37));
       const oy = amp * (Math.cos(now / 71) + 0.6 * Math.sin(now / 43));
       const shown = { x: pos.x + ox, y: pos.y + oy };
-      reticle.style.transform = `translate(${shown.x}px, ${shown.y}px)`;
+      reticle.style.translate = `${shown.x}px ${shown.y}px`;
       // 조준경 아래 후보 깜빡임
       const under = approaching && dist(shown, targetPt) < 14 ? target : near(shown)[0].code;
       if (under !== lit) {

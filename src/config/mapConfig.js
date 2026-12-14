@@ -10,6 +10,8 @@ export const mapConfig = {
   padding: 12,
   // 확대 범위 (핀치, 휠)
   minZoom: 1,
+  // 라벨, 조준경 자리 계산 정밀도 (도형 크기에 대한 비율, core/map/labelPoint.js)
+  labelPrecision: 0.01,
   maxZoom: 90, // 2차 뽑기에서 서울 같은 큰 도시의 작은 동네까지 확대하려면 넉넉해야 한다 (구 안 동 뽑기로 40 → 90)
   // 지역을 탭했을 때 그 지역으로 확대하는 배율 상한
   focusMaxZoom: 6,

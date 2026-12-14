@@ -4,6 +4,7 @@ import { select } from 'd3-selection';
 import { zoom, zoomIdentity } from 'd3-zoom';
 import 'd3-transition';
 import { mapConfig } from '../../config/mapConfig.js';
+import { labelPoint } from '../../core/map/labelPoint.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -39,6 +40,8 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     { type: 'FeatureCollection', features },
   );
   const path = geoPath(projection);
+  // 라벨, 다녀온 곳 표시, 조준경이 함께 쓰는 자리 (도형 안쪽 가장 깊은 점). 못 구하면 예전처럼 가장 큰 폴리곤의 중심
+  const anchorOf = (feature) => labelPoint(feature, projection, mapConfig.labelPrecision) ?? path.centroid(largestPart(feature));
 
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -95,7 +98,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   for (const { el, feature } of pathByCode.values()) {
     const code = el.dataset.code;
     if (!activeCodes.has(code)) continue;
-    const [x, y] = path.centroid(largestPart(feature));
+    const [x, y] = anchorOf(feature);
     if (!Number.isFinite(x)) continue;
     const text = svgEl('text', 'region-label');
     text.setAttribute('x', x);
@@ -108,7 +111,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   }
   // 구 이름 라벨 (구 나눠 보기 때만). parent: 광역시 코드. 이때 광역시 이름 라벨은 숨긴다.
   for (const gu of gus) {
-    const [x, y] = path.centroid(largestPart(gu.feature));
+    const [x, y] = anchorOf(gu.feature);
     if (!Number.isFinite(x)) continue;
     const text = svgEl('text', 'region-label gu-label is-hidden');
     text.setAttribute('x', x);
@@ -295,7 +298,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   function showSubLabel(code, text) {
     const entry = subByCode.get(code);
     if (!entry) return;
-    const [x, y] = path.centroid(largestPart(entry.feature));
+    const [x, y] = anchorOf(entry.feature);
     subLabel.setAttribute('x', x);
     subLabel.setAttribute('y', y);
     subLabel.textContent = text;
@@ -309,7 +312,7 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
   function screenPointOf(code, { sub = false } = {}) {
     const entry = sub ? subByCode.get(code) : pathByCode.get(code);
     if (!entry) return null;
-    entry.anchor ??= path.centroid(largestPart(entry.feature));
+    entry.anchor ??= anchorOf(entry.feature);
     const [x, y] = currentTransform.apply(entry.anchor);
     const cw = svg.clientWidth;
     const ch = svg.clientHeight;
