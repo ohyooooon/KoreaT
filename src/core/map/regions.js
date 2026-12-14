@@ -31,10 +31,10 @@ export function filterActive(regions, activeTypes) {
   return regions.filter((r) => set.has(r.type));
 }
 
-// 뽑기 범위 묶음: 특별·광역시(세종 포함)는 'metro' 하나로, 나머지는 시도 코드
-export const METRO_SCOPE = 'metro';
+// 뽑기 범위 키: 특별·광역시(세종 포함)는 도시마다 따로 (지역 코드 5자리), 나머지는 시도 코드 2자리
+// (2026-12-14 사용자 결정: 서울, 인천, 대전… 각각 하나의 범위)
 export function scopeKeyOf(region) {
-  return region.metro ? METRO_SCOPE : region.sido;
+  return region.metro ? region.code : region.sido;
 }
 
 // 범위별 외곽선: 같은 범위에 속한 지역 경계를 하나로 합친다 (범위 테두리용)

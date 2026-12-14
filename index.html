@@ -7,9 +7,20 @@
     <title>국내 여행 지도</title>
   </head>
   <body>
+    <!-- 깃발 그림: 깃발 버튼, 헤더, 지도 표시가 모두 이 하나를 쓴다. 색은 --flag-* 변수로 -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="flag" viewBox="0 0 24 24">
+        <path d="M6 21V3.5" style="fill: none; stroke: var(--flag-pole, #6b7280); stroke-width: 1.8; stroke-linecap: round" />
+        <path d="M6 4.5h11.5l-2.8 4 2.8 4H6z" style="fill: var(--flag-cloth, none); stroke: var(--flag-edge, #6b7280); stroke-width: 1.8; stroke-linejoin: round" />
+      </symbol>
+    </svg>
     <header class="app-header">
       <h1>국내 여행 지도</h1>
-      <span id="region-count" class="muted"></span>
+      <span class="muted header-count">
+        <span data-role="total"></span> ·
+        <svg class="flag-icon flag-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#flag" /></svg>
+        <span data-role="visited"></span>
+      </span>
     </header>
     <main class="map-wrap">
       <div id="map" class="map"></div>
@@ -25,10 +36,7 @@
             <p data-role="sub" class="muted"></p>
           </div>
           <button data-role="visit" class="btn-round btn-flag" type="button" aria-pressed="false" aria-label="다녀온 곳으로 체크" title="다녀온 곳 체크">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path class="flag-pole" d="M6 21V3.5" />
-              <path class="flag-cloth" d="M6 4.5h11.5l-2.8 4 2.8 4H6z" />
-            </svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#flag" /></svg>
           </button>
           <button data-role="close" class="btn-round btn-close" type="button" aria-label="닫기">✕</button>
         </div>

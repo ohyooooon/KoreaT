@@ -30,7 +30,7 @@ function largestPart(f) {
 /**
  * @param {HTMLElement} container
  * @param {{ features: object[], regionIndex: Map, activeCodes: Set<string>, outlines?: Map<string, object>, onSelect?: (region|null) => void }} opts
- *   outlines: 범위 키(시도 코드 또는 'metro') → 외곽선 Feature (범위 테두리)
+ *   outlines: 범위 키(시도 코드 또는 광역시 지역 코드) → 외곽선 Feature (범위 테두리)
  */
 export function createMapView(container, { features, regionIndex, activeCodes, outlines = new Map(), onSelect = () => {} }) {
   const { width, height, padding } = mapConfig;
@@ -86,13 +86,35 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const text = svgEl('text', 'region-label');
     text.setAttribute('x', x);
     text.setAttribute('y', y);
-    const star = svgEl('tspan', 'label-star');
-    star.textContent = '🚩';
     const name = svgEl('tspan', 'label-name');
     name.textContent = regionIndex.get(code)?.label ?? code;
-    text.append(star, name);
+    text.append(name);
     labelLayer.appendChild(text);
-    labels.push({ code, x, y, el: text, chars: name.textContent.length, area: path.area(feature) });
+    labels.push({ code, x, y, el: text, flag: null, chars: name.textContent.length, area: path.area(feature) });
+  }
+
+  // 다녀온 곳 깃발: 페이지에 하나 있는 <symbol id="flag">를 버튼·헤더와 같이 쓴다.
+  // 바깥 g는 위치(transform 속성), 안쪽 use는 꽂는 효과(CSS 애니메이션)를 맡는다.
+  const flagLayer = svgEl('g', 'flag-layer');
+  labelLayer.appendChild(flagLayer);
+  function flagOf(l) {
+    if (!l.flag) {
+      const g = svgEl('g', 'flag-mark');
+      const use = svgEl('use', 'flag-on');
+      use.setAttribute('href', '#flag');
+      use.setAttribute('width', 24);
+      use.setAttribute('height', 24);
+      g.appendChild(use);
+      flagLayer.appendChild(g);
+      l.flag = g;
+    }
+    return l.flag;
+  }
+  // 깃대 아래 끝(심볼 좌표 6,21)이 (px, py)에 오도록 놓는다
+  function placeFlag(l, px, py, size) {
+    const g = flagOf(l);
+    g.setAttribute('transform', `translate(${px - (size * 6) / 24},${py - (size * 21) / 24}) scale(${size / 24})`);
+    g.classList.remove('is-hidden');
   }
   // SVG 요소는 hidden 속성이 없어서 클래스로 숨긴다
   const subLabel = svgEl('text', 'region-label sub-label is-hidden');
@@ -117,24 +139,33 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     const fs = (mapConfig.labelPx * unitsPerPx()) / zoomK;
     labelLayer.setAttribute('font-size', fs);
     labelLayer.style.setProperty('--halo', `${fs * 0.28}px`);
-    // 전체 화면: 이름은 숨기고 다녀온 곳 ★만 (겹침 검사 없음)
+    for (const l of labels) l.flag?.classList.add('is-hidden');
+    // 전체 화면: 이름은 숨기고 다녀온 곳 깃발만 (겹침 검사 없음)
     const overview = zoomK < mapConfig.labelMinZoom;
     labelLayer.classList.toggle('is-overview', overview);
     if (overview) {
-      for (const l of labels) l.el.classList.toggle('is-hidden', !visited.has(l.code));
+      const size = fs * mapConfig.flagScaleOverview;
+      for (const l of labels) {
+        l.el.classList.add('is-hidden');
+        if (visited.has(l.code)) placeFlag(l, l.x, l.y, size);
+      }
       return;
     }
+    const flagSize = fs * mapConfig.flagScale;
     const gap = fs * mapConfig.labelGap;
     const rank = (l) => (l.code === selected ? 2 : 0) + (visited.has(l.code) ? 1 : 0);
     const order = [...labels].sort((a, b) => rank(b) - rank(a) || b.area - a.area);
     const placed = [];
     for (const l of order) {
-      const w = (l.chars + (visited.has(l.code) ? 1.3 : 0)) * fs * 0.95;
-      const box = [l.x - w / 2 - gap, l.y - fs * 0.6 - gap, l.x + w / 2 + gap, l.y + fs * 0.6 + gap];
+      const isVisited = visited.has(l.code);
+      const textW = l.chars * fs * 0.95;
+      const left = l.x - textW / 2 - (isVisited ? flagSize * 0.6 : 0); // 깃발은 이름 왼쪽
+      const box = [left - gap, l.y - fs * 0.6 - gap, l.x + textW / 2 + gap, l.y + fs * 0.6 + gap];
       const hit = subLabelOn && l.code === selected; // 2차 결과 표시 중엔 그 시 라벨을 숨긴다
       const overlap = hit || placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
       l.el.classList.toggle('is-hidden', overlap);
       if (!overlap) placed.push(box);
+      if (!overlap && isVisited) placeFlag(l, l.x - textW / 2 - flagSize * 0.55, l.y + fs * 0.55, flagSize);
     }
   }
   new ResizeObserver(updateLabels).observe(svg);
@@ -256,13 +287,19 @@ export function createMapView(container, { features, regionIndex, activeCodes, o
     setRegionClass(code, className, on) {
       pathByCode.get(code)?.el.classList.toggle(className, on);
     },
-    // 다녀온 곳: 진하게 칠하고 라벨에 별
-    setVisited(code, on) {
+    // 다녀온 곳: 진하게 칠하고 깃발. animate면 버튼과 같은 꽂는 효과
+    setVisited(code, on, { animate = false } = {}) {
       if (on) visited.add(code);
       else visited.delete(code);
       pathByCode.get(code)?.el.classList.toggle('is-visited', on);
-      labels.find((l) => l.code === code)?.el.classList.toggle('is-visited', on);
+      const l = labels.find((x) => x.code === code);
+      l?.el.classList.toggle('is-visited', on);
       updateLabels();
+      if (on && animate && l?.flag) {
+        const use = l.flag.firstChild;
+        use.classList.remove('is-planting');
+        requestAnimationFrame(() => use.classList.add('is-planting'));
+      }
     },
     showSubAreas,
     clearSubAreas,

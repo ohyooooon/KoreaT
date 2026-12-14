@@ -1,7 +1,7 @@
 // 뽑기 바: 범위 선택 + 뽑기 버튼. 선택 로직은 core/draw, 연출은 effects/.
 import { drawConfig } from '../../config/drawConfig.js';
 import { draw } from '../../core/draw/index.js';
-import { listScopes, SCOPE_ALL } from '../../core/draw/scope.js';
+import { listScopes, SCOPE_ALL, SCOPE_GROUPS } from '../../core/draw/scope.js';
 import { loadSetting, saveSetting } from '../../core/storage/local.js';
 import { loadDongs } from '../../core/map/dongs.js';
 import { getEffect } from './effects/index.js';
@@ -19,11 +19,23 @@ export function createDrawBar(container, { regions, mapView, overlay, onResult, 
   const buttonText = container.querySelector('[data-role="draw-text"]');
 
   const scopes = listScopes(regions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
+  // 도 / 특별·광역시 묶음 제목(optgroup) 아래에 넣는다
+  const groups = new Map();
   for (const s of scopes) {
+    let parent = selectEl;
+    if (s.group) {
+      if (!groups.has(s.group)) {
+        const og = document.createElement('optgroup');
+        og.label = SCOPE_GROUPS[s.group];
+        selectEl.appendChild(og);
+        groups.set(s.group, og);
+      }
+      parent = groups.get(s.group);
+    }
     const opt = document.createElement('option');
     opt.value = s.id;
     opt.textContent = s.label;
-    selectEl.appendChild(opt);
+    parent.appendChild(opt);
   }
   const saved = loadSetting(SCOPE_KEY, SCOPE_ALL);
   selectEl.value = scopes.some((s) => s.id === saved) ? saved : SCOPE_ALL;
@@ -54,6 +66,12 @@ export function createDrawBar(container, { regions, mapView, overlay, onResult, 
       avoidRepeat: drawConfig.avoidRepeat,
     });
     if (!region) return;
+    // 서울처럼 한 칸뿐인 범위: 같은 곳만 나오므로 바로 읍·면·동 뽑기
+    if (candidates.length === 1) {
+      onResult(region);
+      await runSub(region);
+      return;
+    }
     setBusy(true);
     mapView.select(null);
     if (selectEl.value === SCOPE_ALL) mapView.resetZoom();

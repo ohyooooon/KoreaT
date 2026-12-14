@@ -28,6 +28,7 @@ describe('범위 필터', () => {
   it('전국 + 시도 목록, minSize 미만 시도는 뺀다', () => {
     const s = listScopes(R, { minSize: 2 });
     expect(s.map((x) => x.id)).toEqual([SCOPE_ALL, '41']);
+    expect(s[1].group).toBe('province');
     expect(s[0].count).toBe(4);
     expect(s[1]).toMatchObject({ label: '경기도', count: 2 });
   });
@@ -76,13 +77,13 @@ describe('범위 순서', () => {
 });
 
 describe('특별·광역시 범위', () => {
-  it('실제 데이터: 광역시는 따로 묶이고 도 범위에서는 빠진다', () => {
+  it('실제 데이터: 광역시는 하나씩 따로, 도 범위에서는 빠진다', () => {
     const { activeRegions } = loadMapData();
     const scopes = listScopes(activeRegions, { minSize: drawConfig.minScopeSize, order: drawConfig.scopeOrder });
-    expect(scopes.at(-1)).toMatchObject({ id: 'metro', label: '특별·광역시', count: 8 });
-    expect(scopes.some((s) => s.id === '11')).toBe(false);
-    const jeonnam = filterCandidates(activeRegions, { scope: '12' }).map((r) => r.label);
-    expect(jeonnam).not.toContain('광주');
-    expect(filterCandidates(activeRegions, { scope: 'metro' }).map((r) => r.label)).toContain('광주');
+    const metros = scopes.filter((s) => s.group === 'metro');
+    expect(metros.map((s) => s.label)).toEqual(['서울', '인천', '대전', '세종', '대구', '광주', '울산', '부산']);
+    expect(metros.every((s) => s.count === 1)).toBe(true);
+    expect(filterCandidates(activeRegions, { scope: '12' }).map((r) => r.label)).not.toContain('광주');
+    expect(filterCandidates(activeRegions, { scope: '12200' }).map((r) => r.label)).toEqual(['광주']);
   });
 });

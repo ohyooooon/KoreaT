@@ -16,7 +16,7 @@ const panel = createRegionPanel(document.querySelector('#region-panel'), {
   onSubDraw: (region) => drawBar.runSub(region),
   onToggleVisit: async (region, on) => {
     visits = await setVisit(region.code, on);
-    mapView.setVisited(region.code, on);
+    mapView.setVisited(region.code, on, { animate: true });
     panel.setVisited(on);
     updateCount();
   },
@@ -49,7 +49,8 @@ drawBar = createDrawBar(document.querySelector('#draw-bar'), {
 
 function updateCount() {
   const n = [...visits].filter((c) => activeCodes.has(c)).length;
-  document.querySelector('#region-count').textContent = `${activeRegions.length}개 지역 · 🚩 ${n}곳 다녀옴`;
+  document.querySelector('.header-count [data-role="total"]').textContent = `${activeRegions.length}개 지역`;
+  document.querySelector('.header-count [data-role="visited"]').textContent = `${n}곳 다녀옴`;
 }
 
 document.querySelector('#reset-zoom').addEventListener('click', () => mapView.resetZoom());
