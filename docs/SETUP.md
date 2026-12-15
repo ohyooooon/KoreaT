@@ -1,7 +1,9 @@
-# 로그인과 배포 설정 (Supabase, 카카오, 구글, Vercel)
+# 로그인과 배포 설정 (Supabase, 카카오, 구글, GitHub Pages)
 
 코드는 준비돼 있고, 아래 설정은 각 서비스 사이트에서 직접 해야 한다. 순서대로 하면 된다.
-`<도메인>`은 Vercel 주소(예: `koreat.vercel.app`), `<ref>`는 Supabase 프로젝트 주소의 앞부분(예: `abcdxyz`)이다.
+`<도메인>`은 웹 주소의 도메인 `ohyooooon.github.io`, `<앱 주소>`는 `https://ohyooooon.github.io/KoreaT/`,
+`<ref>`는 Supabase 프로젝트 주소의 앞부분(예: `abcdxyz`)이다.
+(2026-12-15 배포를 Vercel 대신 GitHub Pages로 정함. Vercel을 쓰게 되면 4-1의 Vercel 메모 참고)
 
 ## 1. Supabase 프로젝트
 1. https://supabase.com → New project. Region은 **Northeast Asia (Seoul)**.
@@ -9,7 +11,8 @@
    - Project URL → `VITE_SUPABASE_URL`
    - anon / public 키 → `VITE_SUPABASE_ANON_KEY`
    - **service_role 키는 어디에도 넣지 않는다.**
-3. 테이블 만들기: SQL Editor에 `supabase/migrations/`의 SQL 파일을 **파일 이름 순서대로** 붙여 넣고 Run.
+3. 테이블 만들기: SQL Editor에 **`supabase/setup-all.sql` 하나를 통째로** 붙여 넣고 Run. 아래 6개 파일을 순서대로 합친 것이다 (`npm run db:bundle`로 만듦).
+   나중에 마이그레이션이 추가되면 처음 설정을 이미 한 DB에는 새 파일만 따로 실행한다.
    - `20261214000000_profiles.sql` (닉네임)
    - `20261214010000_visits_draws.sql` (다녀온 곳, 뽑기 이력)
    - `20261214020000_draws_gu_code.sql` (광역시 구 뽑기 이력)
@@ -18,9 +21,8 @@
    - `20261214050000_review_reports.sql` (신고와 자동 숨김. 신고 처리 방법은 `docs/OPERATIONS.md`)
    (CLI를 쓰면 `npx supabase link --project-ref <ref>` 뒤 `npx supabase db push`)
 4. Authentication → URL Configuration
-   - Site URL: `https://<도메인>`
-   - Redirect URLs에 추가: `https://<도메인>/**`, `http://localhost:5173/**`
-   - Vercel 미리보기 주소에서도 로그인하려면: `https://*-<vercel 팀 이름>.vercel.app/**`
+   - Site URL: `<앱 주소>` (`https://ohyooooon.github.io/KoreaT/`)
+   - Redirect URLs에 추가: `https://ohyooooon.github.io/KoreaT/**`, `http://localhost:5173/**`
 
 ## 2. 카카오 로그인
 1. https://developers.kakao.com → 내 애플리케이션 → 애플리케이션 추가 (앱 이름: 국내 여행 지도).
@@ -36,12 +38,19 @@
 1. https://console.cloud.google.com → 새 프로젝트.
 2. Google 인증 플랫폼(OAuth 동의 화면): 외부(External), 앱 이름, 지원 이메일, 승인된 도메인에 `<도메인>`과 `supabase.co`.
 3. 클라이언트 → 클라이언트 만들기 → 웹 애플리케이션
-   - 승인된 JavaScript 원본: `https://<도메인>`, `http://localhost:5173`
+   - 승인된 JavaScript 원본: `https://ohyooooon.github.io`, `http://localhost:5173`
    - 승인된 리디렉션 URI: `https://<ref>.supabase.co/auth/v1/callback`
 4. 받은 클라이언트 ID, 보안 비밀을 Supabase → Providers → Google에 입력하고 켠다.
 5. 테스트 중에는 동의 화면의 '테스트 사용자'만 로그인된다. 모두 쓰게 하려면 '앱 게시'.
 
-## 4. Vercel 배포
+## 4. 웹 주소에 로그인 켜기 (GitHub Pages)
+`main`에 올라오면 `.github/workflows/pages.yml`이 빌드해서 `<앱 주소>`에 올린다. 두 값을 넣으면 로그인이 켜진다.
+1. GitHub 저장소 → Settings → Secrets and variables → Actions → **Variables** 탭 → New repository variable
+   - `VITE_SUPABASE_URL` = Project URL
+   - `VITE_SUPABASE_ANON_KEY` = anon / public 키 (공개용 키라 Variables에 둬도 된다. **service_role 키는 넣지 않는다**)
+2. Actions → Deploy to GitHub Pages → Run workflow (또는 main에 아무 변경이나 올라오면 자동)
+
+### 4-1. Vercel 메모 (지금은 쓰지 않음)
 1. https://vercel.com → Add New → Project → GitHub의 `ohyooooon/KoreaT` 가져오기 (Vercel GitHub 앱 권한 허용).
 2. Framework Preset은 **Vite**로 자동 인식된다. Build Command `npm run build`, Output Directory `dist` (기본값 그대로).
 3. Environment Variables에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 추가 (Production, Preview 둘 다).
