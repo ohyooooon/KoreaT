@@ -12,7 +12,7 @@
 - 지도: TopoJSON + d3-geo로 SVG 렌더링 (타일 지도 사용 안 함)
 - 백엔드: Supabase (Auth: 카카오, 구글 OAuth, Postgres + RLS, Storage)
 - 테스트: Vitest
-- 배포: 정적 호스팅 (Vercel / Netlify / Cloudflare Pages 중 미정)
+- 배포: GitHub Pages (`main`에 올라오면 `.github/workflows/pages.yml`이 자동 배포, https://ohyooooon.github.io/KoreaT/)
 
 ## 명령어
 ```
@@ -23,6 +23,7 @@ npm run build        # 프로덕션 빌드
 npm run build:single # HTML 파일 하나로 빌드 (dist-single/index.html, 서버 없이 바로 열림)
 npm run test         # Vitest
 npx supabase db push # supabase/migrations 적용
+npm run db:bundle    # migrations를 supabase/setup-all.sql 하나로 합침 (SQL Editor에 한 번 붙여 넣기용)
 ```
 
 ## 폴더 구조

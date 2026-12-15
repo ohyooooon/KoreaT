@@ -6,7 +6,7 @@ import { drawConfig } from '../../config/drawConfig.js';
 //  'drawn' : 시군 뽑기 결과 → '뽑기 결과' 표시
 //  'sub'   : 읍면동 2차 뽑기 결과 → 제목이 읍면동 이름
 // 다른 지역 다시 뽑기는 바로 아래 뽑기 바의 버튼이 맡는다 (같은 일을 하는 버튼을 두 개 두지 않음).
-const BADGE = { select: '', drawn: '뽑기 결과', sub: '자세한 지역 뽑기 결과', gu: '구 뽑기 결과' };
+const BADGE = { select: '', drawn: '뽑기 결과', sub: '자세한 지역 뽑기 결과', gu: '자세한 지역 뽑기 결과' }; // 광역시도 같은 문구 (2026-12-15 사용자 요청)
 
 export function createRegionPanel(container, { onClose = () => {}, onSubDraw = () => {}, onToggleVisit = () => {}, onOpenReviews = () => {}, onShow = () => {} } = {}) {
   container.hidden = true;
@@ -81,7 +81,7 @@ export function createRegionPanel(container, { onClose = () => {}, onSubDraw = (
         subDrawText.textContent = `${region.label} 안에서 다시 뽑기`;
       } else {
         // 화면 문구는 '읍면동' 대신 '자세한 지역' (2026-12-14 사용자 요청)
-        subDrawText.textContent = byGu ? '구까지 뽑기' : '자세한 지역 뽑기';
+        subDrawText.textContent = '자세한 지역 뽑기'; // 광역시(구 먼저)도 같은 문구 (2026-12-15)
       }
       container.classList.toggle('is-drawn', mode !== 'select');
       renderVisit();
